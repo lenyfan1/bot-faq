@@ -1,0 +1,220 @@
+{
+  "products": [
+    {
+      "id": "PRD-001",
+      "name": "Casque Audio Bluetooth Premium XB900",
+      "category": "Audio",
+      "subcategory": "Casques",
+      "price": 149.99,
+      "stock": 23,
+      "description": "Casque sans fil avec réduction de bruit active, 30h d'autonomie, son Hi-Fi. Idéal pour le télétravail et les voyages.",
+      "specs": {
+        "autonomie": "30 heures",
+        "connexion": "Bluetooth 5.0",
+        "reduction_bruit": true,
+        "microphone": true,
+        "poids": "250g",
+        "recharge": "USB-C, charge rapide 10min = 3h"
+      },
+      "compatible_with": ["PRD-005", "PRD-008"],
+      "tags": ["sans-fil", "télétravail", "voyage", "bruit", "musique"],
+      "rating": 4.6,
+      "reviews_count": 312,
+      "bestseller": true
+    },
+    {
+      "id": "PRD-002",
+      "name": "Écouteurs Sport True Wireless AirFit",
+      "category": "Audio",
+      "subcategory": "Écouteurs",
+      "price": 79.99,
+      "stock": 47,
+      "description": "Écouteurs intra-auriculaires waterproof IPX5, parfaits pour le sport. 8h d'autonomie + 24h avec le boîtier.",
+      "specs": {
+        "autonomie": "8h + 24h boîtier",
+        "connexion": "Bluetooth 5.2",
+        "waterproof": "IPX5",
+        "microphone": true,
+        "poids": "5g par écouteur",
+        "recharge": "USB-C"
+      },
+      "compatible_with": [],
+      "tags": ["sport", "running", "waterproof", "sans-fil", "fitness"],
+      "rating": 4.4,
+      "reviews_count": 189,
+      "bestseller": false
+    },
+    {
+      "id": "PRD-003",
+      "name": "Enceinte Portable Outdoor BoomBox 360",
+      "category": "Audio",
+      "subcategory": "Enceintes",
+      "price": 89.99,
+      "stock": 8,
+      "description": "Enceinte Bluetooth 360° étanche IPX7, 20h d'autonomie, son puissant 20W. Parfaite pour les sorties en plein air.",
+      "specs": {
+        "autonomie": "20 heures",
+        "puissance": "20W",
+        "waterproof": "IPX7",
+        "connexion": "Bluetooth 5.0",
+        "poids": "680g",
+        "recharge": "USB-C"
+      },
+      "compatible_with": [],
+      "tags": ["outdoor", "plein-air", "étanche", "portable", "fête", "piscine"],
+      "rating": 4.5,
+      "reviews_count": 97,
+      "bestseller": false
+    },
+    {
+      "id": "PRD-004",
+      "name": "Webcam HD Pro 4K StreamCam",
+      "category": "Informatique",
+      "subcategory": "Webcams",
+      "price": 119.99,
+      "stock": 15,
+      "description": "Webcam 4K avec autofocus, microphone stéréo intégré et correction lumière automatique. Idéale pour visioconférence et streaming.",
+      "specs": {
+        "résolution": "4K 30fps / 1080p 60fps",
+        "autofocus": true,
+        "microphone": "Stéréo avec réduction bruit",
+        "connexion": "USB-C",
+        "angle": "90°",
+        "compatibilité": "Windows, Mac, Linux"
+      },
+      "compatible_with": ["PRD-001"],
+      "tags": ["télétravail", "streaming", "visioconférence", "4K", "zoom", "teams"],
+      "rating": 4.7,
+      "reviews_count": 456,
+      "bestseller": true
+    },
+    {
+      "id": "PRD-005",
+      "name": "Support Bureau Réglable MultiPos",
+      "category": "Bureautique",
+      "subcategory": "Supports",
+      "price": 34.99,
+      "stock": 62,
+      "description": "Support réglable en hauteur et angle pour écran, laptop ou tablette. Aluminium brossé, compatible 10-17 pouces.",
+      "specs": {
+        "matériau": "Aluminium",
+        "compatibilité": "10 à 17 pouces",
+        "réglages": "Hauteur et angle",
+        "poids_max": "10kg",
+        "poids": "550g"
+      },
+      "compatible_with": ["PRD-001", "PRD-004"],
+      "tags": ["bureau", "ergonomie", "télétravail", "laptop", "tablette"],
+      "rating": 4.3,
+      "reviews_count": 203,
+      "bestseller": false
+    },
+    {
+      "id": "PRD-006",
+      "name": "Clavier Mécanique Compact TactileK75",
+      "category": "Informatique",
+      "subcategory": "Claviers",
+      "price": 99.99,
+      "stock": 0,
+      "description": "Clavier mécanique 75% avec switches tactiles silencieux, rétroéclairage RGB, compatible Mac et PC. Sans pavé numérique pour plus d'espace bureau.",
+      "specs": {
+        "switches": "Tactile silencieux (marron)",
+        "rétroéclairage": "RGB personnalisable",
+        "connexion": "USB-C détachable",
+        "disposition": "75% AZERTY FR",
+        "compatibilité": "Windows, Mac"
+      },
+      "compatible_with": ["PRD-005"],
+      "tags": ["clavier", "mécanique", "gaming", "bureau", "compact", "RGB"],
+      "rating": 4.8,
+      "reviews_count": 521,
+      "bestseller": true
+    },
+    {
+      "id": "PRD-007",
+      "name": "Lampe de Bureau LED SmartLight Pro",
+      "category": "Bureautique",
+      "subcategory": "Éclairage",
+      "price": 59.99,
+      "stock": 31,
+      "description": "Lampe LED articulée avec réglage intensité et température de couleur, port USB-A de charge intégré. Idéale pour bureau et streaming.",
+      "specs": {
+        "luminosité": "2000 lux, 10 niveaux",
+        "température": "2700K-6500K",
+        "recharge_usb": "USB-A 5W",
+        "durée_vie": "50 000 heures"
+      },
+      "compatible_with": ["PRD-004", "PRD-005"],
+      "tags": ["télétravail", "streaming", "bureau", "lumière", "LED"],
+      "rating": 4.5,
+      "reviews_count": 178,
+      "bestseller": false
+    },
+    {
+      "id": "PRD-008",
+      "name": "Housse Protection Néoprène LaptopShield 15\"",
+      "category": "Accessoires",
+      "subcategory": "Housses",
+      "price": 24.99,
+      "stock": 88,
+      "description": "Housse néoprène imperméable pour laptop 15\", mousse de protection anti-choc, poche avant pour accessoires.",
+      "specs": {
+        "compatibilité": "Laptops jusqu'à 15.6 pouces",
+        "matériau": "Néoprène + mousse EVA",
+        "fermeture": "Zip YKK",
+        "poches": "2 externes"
+      },
+      "compatible_with": ["PRD-001"],
+      "tags": ["protection", "laptop", "voyage", "transport", "imperméable"],
+      "rating": 4.2,
+      "reviews_count": 94,
+      "bestseller": false
+    },
+    {
+      "id": "PRD-009",
+      "name": "Hub USB-C 7-en-1 PowerConnect",
+      "category": "Informatique",
+      "subcategory": "Connectique",
+      "price": 49.99,
+      "stock": 19,
+      "description": "Hub USB-C avec 3x USB-A, 1x USB-C PD 100W, 1x HDMI 4K, SD et microSD. Compatible MacBook, iPad Pro et PC.",
+      "specs": {
+        "ports": ["3x USB-A 3.0", "1x USB-C PD 100W", "1x HDMI 4K@30Hz", "SD", "microSD"],
+        "puissance_delivery": "100W pass-through",
+        "connexion": "USB-C",
+        "compatibilité": "MacBook, iPad Pro, PC"
+      },
+      "compatible_with": ["PRD-004", "PRD-006"],
+      "tags": ["hub", "USB-C", "MacBook", "connectique", "bureau", "HDMI"],
+      "rating": 4.4,
+      "reviews_count": 267,
+      "bestseller": false
+    },
+    {
+      "id": "PRD-010",
+      "name": "Tapis de Souris XXL Gaming DeskPad",
+      "category": "Informatique",
+      "subcategory": "Accessoires Gaming",
+      "price": 29.99,
+      "stock": 54,
+      "description": "Tapis de bureau XXL (90x40cm) en microfibre, bords cousus anti-effilochage, base antidérapante. Couvre clavier et souris.",
+      "specs": {
+        "dimensions": "90 x 40 cm",
+        "épaisseur": "4mm",
+        "matériau": "Microfibre + base caoutchouc",
+        "bords": "Cousus renforcés"
+      },
+      "compatible_with": ["PRD-006", "PRD-005"],
+      "tags": ["gaming", "bureau", "tapis", "souris", "clavier"],
+      "rating": 4.6,
+      "reviews_count": 433,
+      "bestseller": true
+    }
+  ],
+  "categories": {
+    "Audio": ["Casques", "Écouteurs", "Enceintes"],
+    "Informatique": ["Webcams", "Claviers", "Connectique", "Accessoires Gaming"],
+    "Bureautique": ["Supports", "Éclairage"],
+    "Accessoires": ["Housses"]
+  }
+}

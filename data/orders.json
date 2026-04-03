@@ -1,0 +1,144 @@
+{
+  "orders": [
+    {
+      "id": "CMD-7892",
+      "customer_email": "marie.dupont@email.fr",
+      "customer_name": "Marie Dupont",
+      "status": "en_livraison",
+      "status_label": "En cours de livraison",
+      "created_at": "2024-01-08T10:30:00",
+      "estimated_delivery": "2024-01-12",
+      "carrier": "Colissimo",
+      "tracking_number": "6A12345678901",
+      "items": [
+        {
+          "product_id": "PRD-001",
+          "name": "Casque Audio Bluetooth Premium XB900",
+          "qty": 1,
+          "price": 149.99
+        },
+        {
+          "product_id": "PRD-008",
+          "name": "Housse Protection Néoprène LaptopShield 15\"",
+          "qty": 1,
+          "price": 24.99
+        }
+      ],
+      "total": 174.98,
+      "shipping": 0,
+      "payment_method": "Carte bancaire",
+      "shipping_address": "12 rue des Lilas, 75011 Paris"
+    },
+    {
+      "id": "CMD-7654",
+      "customer_email": "jean.martin@gmail.com",
+      "customer_name": "Jean Martin",
+      "status": "livre",
+      "status_label": "Livré",
+      "created_at": "2024-01-03T14:15:00",
+      "delivered_at": "2024-01-07T11:20:00",
+      "carrier": "Chronopost",
+      "tracking_number": "CK98765432100",
+      "items": [
+        {
+          "product_id": "PRD-004",
+          "name": "Webcam HD Pro 4K StreamCam",
+          "qty": 1,
+          "price": 119.99
+        }
+      ],
+      "total": 119.99,
+      "shipping": 0,
+      "payment_method": "PayPal",
+      "shipping_address": "5 avenue Victor Hugo, 69002 Lyon"
+    },
+    {
+      "id": "CMD-7531",
+      "customer_email": "sophie.bernard@outlook.fr",
+      "customer_name": "Sophie Bernard",
+      "status": "traitement",
+      "status_label": "En cours de traitement",
+      "created_at": "2024-01-09T16:45:00",
+      "estimated_dispatch": "2024-01-11",
+      "items": [
+        {
+          "product_id": "PRD-006",
+          "name": "Clavier Mécanique Compact TactileK75",
+          "qty": 1,
+          "price": 99.99
+        },
+        {
+          "product_id": "PRD-010",
+          "name": "Tapis de Souris XXL Gaming DeskPad",
+          "qty": 1,
+          "price": 29.99
+        }
+      ],
+      "total": 129.98,
+      "shipping": 0,
+      "payment_method": "Carte bancaire"
+    },
+    {
+      "id": "CMD-7123",
+      "customer_email": "pierre.leclerc@free.fr",
+      "customer_name": "Pierre Leclerc",
+      "status": "retour_en_cours",
+      "status_label": "Retour en cours",
+      "created_at": "2023-12-28T09:00:00",
+      "delivered_at": "2024-01-02T10:00:00",
+      "return_reason": "Produit ne correspond pas aux attentes",
+      "return_status": "Colis en transit vers l'entrepôt",
+      "items": [
+        {
+          "product_id": "PRD-002",
+          "name": "Écouteurs Sport True Wireless AirFit",
+          "qty": 1,
+          "price": 79.99
+        }
+      ],
+      "total": 79.99,
+      "shipping": 0,
+      "payment_method": "Carte bancaire"
+    }
+  ],
+  "support_tickets": [
+    {
+      "id": "TKT-0044",
+      "order_id": "CMD-7123",
+      "customer_email": "pierre.leclerc@free.fr",
+      "subject": "Retour produit - écouteurs",
+      "status": "ouvert",
+      "created_at": "2024-01-05T11:00:00",
+      "messages": [
+        {
+          "from": "customer",
+          "text": "Je souhaite retourner mes écouteurs.",
+          "at": "2024-01-05T11:00:00"
+        },
+        {
+          "from": "agent",
+          "text": "Retour accepté, étiquette envoyée par email.",
+          "at": "2024-01-05T14:00:00"
+        }
+      ]
+    },
+    {
+      "id": "TKT-0045",
+      "order_id": null,
+      "customer_email": "test@example.com",
+      "customer_name": "Test Client",
+      "subject": "Test ticket",
+      "description": "Ceci est un test du système de tickets.",
+      "priority": "normal",
+      "status": "ouvert",
+      "created_at": "2026-04-03T11:11:29.363130",
+      "messages": [
+        {
+          "from": "customer",
+          "text": "Ceci est un test du système de tickets.",
+          "at": "2026-04-03T11:11:29.363142"
+        }
+      ]
+    }
+  ]
+}
