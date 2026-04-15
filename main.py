@@ -40,6 +40,7 @@ from bot.tools import (
     search_products, check_stock, get_order,
     create_support_ticket, initiate_return, get_related_products
 )
+from bot.investment_simulator import run_interactive as run_investment_simulator
 
 console = Console() if RICH_AVAILABLE else None
 
@@ -350,6 +351,44 @@ def run_tools_demo():
         print("\n✅ Tous les outils fonctionnent !")
 
 
+def run_invest():
+    """Simulateur d'investissement interactif."""
+    print_header()
+
+    # Lecture du capital de départ
+    try:
+        if RICH_AVAILABLE:
+            raw = console.input(
+                "\n[bold yellow]💰 Capital de départ (€)[/bold yellow] "
+                "[dim](Entrée = 50 €)[/dim] : "
+            ).strip()
+        else:
+            raw = input("\nCapital de départ en € (Entrée = 50) : ").strip()
+        initial = float(raw) if raw else 50.0
+        if initial <= 0:
+            raise ValueError
+    except ValueError:
+        initial = 50.0
+
+    # Lecture du versement mensuel optionnel
+    try:
+        if RICH_AVAILABLE:
+            raw2 = console.input(
+                "[bold yellow]📅 Versement mensuel (€)[/bold yellow] "
+                "[dim](Entrée = 0 — pas de versement régulier)[/dim] : "
+            ).strip()
+        else:
+            raw2 = input("Versement mensuel en € (Entrée = 0) : ").strip()
+        monthly = float(raw2) if raw2 else 0.0
+        if monthly < 0:
+            raise ValueError
+    except ValueError:
+        monthly = 0.0
+
+    print()
+    run_investment_simulator(initial=initial, monthly=monthly)
+
+
 def show_help():
     if RICH_AVAILABLE:
         table = Table(title="Modes d'utilisation", border_style="cyan")
@@ -359,6 +398,7 @@ def show_help():
         table.add_row("python main.py demo", "Démonstration de 4 scénarios clients réels")
         table.add_row("python main.py email", "Test du traitement automatique d'emails")
         table.add_row("python main.py tools", "Test des outils sans API (vérification rapide)")
+        table.add_row("python main.py invest", "Simulateur d'investissement (fais fructifier ton argent !)")
         console.print(table)
 
         console.print("\n[bold]Configuration :[/bold]")
@@ -370,6 +410,7 @@ def show_help():
         print("  python main.py demo   - Démonstration")
         print("  python main.py email  - Test emails")
         print("  python main.py tools  - Test outils")
+        print("  python main.py invest - Simulateur d'investissement")
         print("\nConfig: Créer .env avec ANTHROPIC_API_KEY=votre_clé")
 
 
@@ -385,5 +426,7 @@ if __name__ == "__main__":
         run_email_demo()
     elif mode == "tools":
         run_tools_demo()
+    elif mode == "invest":
+        run_invest()
     else:
         show_help()
