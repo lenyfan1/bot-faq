@@ -1,0 +1,1774 @@
+<style>
+/* =========================================================================
+   style.css — Interface rétro-jeu (façon Habbo) pour RiskView
+   ========================================================================= */
+:root {
+  --bg: #14101f;
+  --bg2: #1c1730;
+  --panel: #221b38;
+  --panel2: #2a2246;
+  --ink: #ece7fb;
+  --muted: #a99fce;
+  --line: #3a2f5e;
+  --accent: #7c5cff;
+  --accent2: #46e0c0;
+  --ok: #2ecc71;
+  --ko: #e74c3c;
+  --shadow: 0 6px 0 rgba(0,0,0,0.35);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background:
+    radial-gradient(1200px 600px at 70% -10%, #2b2150 0%, transparent 60%),
+    var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Barre supérieure ---------- */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px; flex-wrap: wrap;
+  padding: 14px 22px;
+  background: linear-gradient(180deg, #241c3d, #1a1430);
+  border-bottom: 2px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  font-size: 22px; color: var(--accent2);
+  background: #171226; border: 2px solid var(--line);
+  padding: 2px 8px; border-radius: 8px;
+}
+.brand-name {
+  font-family: "Courier New", monospace; font-weight: 800;
+  font-size: 22px; letter-spacing: 1px;
+}
+.brand-name span { color: var(--accent2); }
+.brand-tag {
+  font-size: 11px; color: var(--muted); text-transform: uppercase;
+  letter-spacing: 1.5px; margin-left: 6px;
+}
+
+/* ---------- Stepper ---------- */
+.stepper { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.step {
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 12px; border-radius: 20px;
+  background: #1c1630; border: 2px solid var(--line);
+  color: var(--muted); font-size: 12px; font-weight: 600;
+}
+.step-num {
+  width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #2a2246; font-size: 11px; font-weight: 800;
+}
+.step.active { color: #fff; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(124,92,255,.25); }
+.step.active .step-num { background: var(--accent); }
+.step.done { color: var(--accent2); border-color: #2c5a4e; }
+.step.done .step-num { background: #1d6b57; color: #eafff7; }
+.step-sep { width: 16px; height: 2px; background: var(--line); }
+
+/* ---------- Layout ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 18px;
+  padding: 18px 22px 26px;
+  align-items: start;
+  max-width: 1500px; margin: 0 auto;
+}
+
+/* ---------- Scène ---------- */
+.stage-wrap {
+  position: relative;
+  background:
+    linear-gradient(180deg, #221a3b, #171128);
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: var(--shadow), inset 0 0 40px rgba(0,0,0,.35);
+  overflow: hidden;
+}
+.stage {
+  width: 100%; height: auto; display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  border-radius: 8px;
+}
+.stage-hint {
+  position: absolute; left: 16px; bottom: 14px;
+  font-size: 11px; color: var(--muted);
+  background: rgba(10,8,20,.6); padding: 4px 10px; border-radius: 20px;
+  border: 1px solid var(--line); pointer-events: none;
+}
+
+/* ---------- Intro / choix métier ---------- */
+.intro {
+  position: absolute; inset: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(700px 400px at 50% 30%, rgba(40,30,70,.85), rgba(15,10,28,.96));
+  backdrop-filter: blur(2px);
+  border-radius: 8px; z-index: 5; text-align: center;
+}
+.intro-box { max-width: 720px; padding: 24px; }
+.intro-title {
+  font-family: "Courier New", monospace; font-size: 30px; margin: 0 0 12px;
+  line-height: 1.2;
+}
+.intro-sub { color: var(--muted); margin: 0 auto 26px; max-width: 520px; }
+.metier-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.metier-card {
+  background: var(--panel); border: 2px solid var(--line); border-radius: 14px;
+  padding: 18px 10px; cursor: pointer; color: var(--ink);
+  transition: transform .12s, border-color .12s, box-shadow .12s;
+  box-shadow: var(--shadow); font: inherit;
+}
+.metier-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+.metier-card .metier-ico { font-size: 40px; margin-bottom: 8px; }
+.metier-card .metier-nom { font-weight: 700; }
+.metier-go { color: var(--accent2); font-size: 12px; margin-top: 8px; font-weight: 700; }
+.metier-soon { color: var(--muted); font-size: 11px; margin-top: 8px; text-transform: uppercase; }
+.metier-card.soon { opacity: .5; cursor: not-allowed; }
+.metier-card.soon:hover { transform: none; border-color: var(--line); }
+
+@media (max-width: 620px) {
+  .metier-cards { grid-template-columns: repeat(2, 1fr); }
+  .intro-title { font-size: 22px; }
+}
+
+/* ---------- Panneau latéral ---------- */
+.side {
+  background: var(--panel);
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+.panel-title {
+  font-family: "Courier New", monospace; font-weight: 800;
+  font-size: 18px; margin-bottom: 8px;
+}
+.panel-lead { color: var(--muted); font-size: 13.5px; line-height: 1.5; margin: 0 0 16px; }
+.panel-lead b { color: var(--ink); }
+.g-ok { color: var(--ok); font-weight: 700; }
+.g-ko { color: var(--ko); font-weight: 700; }
+
+/* légende risques */
+.risk-legend { display: grid; gap: 8px; margin-bottom: 18px; }
+.legend-row {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--panel2); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 10px; font-size: 13px;
+}
+.legend-dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+.legend-ico { font-size: 16px; }
+.legend-name { font-weight: 600; }
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: block; width: 100%; text-align: center;
+  padding: 12px 16px; border-radius: 10px; cursor: pointer;
+  font: inherit; font-weight: 700; border: 2px solid transparent;
+  transition: transform .1s, filter .1s;
+}
+.btn:active { transform: translateY(2px); }
+.btn-primary {
+  background: linear-gradient(180deg, var(--accent), #5f42d8);
+  color: #fff; border-color: #4a34ad;
+  box-shadow: 0 4px 0 #3a2890;
+  margin-top: 8px;
+}
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost {
+  background: var(--panel2); color: var(--ink); border-color: var(--line);
+  padding: 8px 10px; font-size: 12.5px;
+}
+.btn-ghost:hover { border-color: var(--accent); }
+.btn-link {
+  background: none; color: var(--muted); border: none; margin-top: 10px;
+  font-size: 12.5px; text-decoration: underline; padding: 6px;
+}
+.btn-link:hover { color: var(--ink); }
+.quick-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.quick-row .btn { margin: 0; }
+
+/* ---------- Cartes garanties ---------- */
+.gar-list { display: grid; gap: 12px; }
+.gar-card {
+  background: var(--panel2); border: 2px solid var(--line);
+  border-radius: 12px; padding: 12px; transition: border-color .12s;
+}
+.gar-card.on { border-color: var(--ok); box-shadow: 0 0 0 2px rgba(46,204,113,.15); }
+.gar-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.gar-ico {
+  width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
+  font-size: 18px; flex: 0 0 auto; box-shadow: inset 0 0 0 2px rgba(255,255,255,.15);
+}
+.gar-nom { font-weight: 700; font-size: 14px; }
+.gar-prix { font-size: 11.5px; color: var(--accent2); }
+.gar-desc { font-size: 12px; color: var(--muted); line-height: 1.45; margin: 0 0 10px; }
+.toggle-row { display: flex; gap: 8px; }
+.tg {
+  flex: 1; padding: 8px 0; border-radius: 8px; cursor: pointer;
+  font: inherit; font-weight: 800; font-size: 13px;
+  background: #1a1430; color: var(--muted); border: 2px solid var(--line);
+}
+.tg-oui.sel { background: var(--ok); color: #06210f; border-color: var(--ok); }
+.tg-non.sel { background: var(--ko); color: #2a0808; border-color: var(--ko); }
+
+/* ---------- Pied de panneau ---------- */
+.panel-foot { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.premium {
+  text-align: center; font-size: 14px; margin-bottom: 4px; color: var(--muted);
+}
+.premium b { color: var(--accent2); font-size: 17px; }
+
+/* ---------- Résultat ---------- */
+.score-wrap { display: flex; align-items: center; gap: 16px; margin: 8px 0 16px; }
+.score-ring {
+  width: 84px; height: 84px; border-radius: 50%; flex: 0 0 auto;
+  display: grid; place-items: center; font-weight: 800; font-size: 22px;
+  border: 6px solid; background: #1a1430;
+}
+.score-ring.good { border-color: var(--ok); color: var(--ok); }
+.score-ring.mid { border-color: #f0b429; color: #f0b429; }
+.score-ring.bad { border-color: var(--ko); color: var(--ko); }
+.score-txt { font-size: 14px; font-weight: 600; }
+.score-txt small { color: var(--muted); font-weight: 400; }
+
+.verdict { padding: 12px 14px; border-radius: 10px; font-size: 13px; line-height: 1.5; margin-bottom: 14px; }
+.verdict-ok { background: rgba(46,204,113,.12); border: 1px solid var(--ok); }
+.verdict-ko { background: rgba(231,76,60,.12); border: 1px solid var(--ko); }
+
+.sinistre-card {
+  background: var(--panel2); border-left: 4px solid var(--ko);
+  border-radius: 8px; padding: 12px; margin-bottom: 10px;
+}
+.sin-head { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 6px; }
+.sin-ico { font-size: 18px; }
+.sinistre-card p { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.sin-fix { font-size: 12px; color: #ffd7d0; }
+
+.ok-box { background: rgba(46,204,113,.08); border: 1px solid #24503c; border-radius: 10px; padding: 12px; margin-top: 6px; }
+.ok-title { font-weight: 700; margin-bottom: 8px; font-size: 13px; }
+.ok-row { font-size: 13px; padding: 3px 0; color: #bfeacd; }
+
+/* ---------- Tooltip ---------- */
+.tooltip {
+  position: fixed; z-index: 50; display: none;
+  width: 260px; pointer-events: none;
+  background: #17122a; border: 2px solid var(--line);
+  border-radius: 12px; overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,.5);
+}
+.tt-head {
+  padding: 9px 12px; font-weight: 800; color: #fff; font-size: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.tt-ico { font-size: 16px; }
+.tt-body { padding: 11px 12px; }
+.tt-risque { color: #ffce54; font-weight: 700; font-size: 12.5px; margin-bottom: 6px; }
+.tt-body p { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.tt-gar { font-size: 12px; color: var(--ink); }
+.tt-gar b { color: var(--accent2); }
+.tt-statut { margin-top: 8px; padding: 6px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+.tt-statut.ok { background: rgba(46,204,113,.15); color: var(--ok); }
+.tt-statut.ko { background: rgba(231,76,60,.15); color: #ff8f80; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; }
+  .side { max-height: none; }
+}
+</style>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">&#9626;</span>
+    <span class="brand-name">Risk<span>View</span></span>
+    <span class="brand-tag">assurance pro &middot; vue isom&eacute;trique</span>
+  </div>
+  <div id="stepper" class="stepper"></div>
+</header>
+<main class="layout">
+  <section class="stage-col">
+    <div id="stage-wrap" class="stage-wrap">
+      <canvas id="stage" class="stage"></canvas>
+      <div id="intro" class="intro"></div>
+      <div class="stage-hint">Astuce : passez la souris sur les objets du restaurant.</div>
+    </div>
+  </section>
+  <aside id="side" class="side"></aside>
+</main>
+<div id="tooltip" class="tooltip"></div>
+
+<script>
+/* =========================================================================
+   iso.js — Moteur de rendu isométrique pixel-art (façon Habbo)
+   Projection 2:1, primitives de dessin de cuboïdes / faces, hit-testing.
+   Expose un objet global `Iso`.
+   ========================================================================= */
+(function (global) {
+  "use strict";
+
+  // Dimensions logiques de la tuile isométrique (2:1)
+  const TW = 56;   // largeur tuile
+  const TH = 28;   // hauteur tuile
+
+  const Iso = {
+    TW, TH,
+    origin: { x: 0, y: 0 },
+
+    setOrigin(x, y) {
+      this.origin.x = x;
+      this.origin.y = y;
+    },
+
+    // Grille -> écran (surface du sol, z = 0)
+    point(gx, gy, gz) {
+      gz = gz || 0;
+      return {
+        x: this.origin.x + (gx - gy) * (TW / 2),
+        y: this.origin.y + (gx + gy) * (TH / 2) - gz,
+      };
+    },
+
+    // Écran -> grille (au niveau du sol, z = 0) — utile pour le hit-test approx.
+    unproject(sx, sy) {
+      const dx = sx - this.origin.x;
+      const dy = sy - this.origin.y;
+      const gx = (dx / (TW / 2) + dy / (TH / 2)) / 2;
+      const gy = (dy / (TH / 2) - dx / (TW / 2)) / 2;
+      return { gx, gy };
+    },
+
+    // Remplit un polygone d'écran
+    poly(ctx, pts, color, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      if (stroke) {
+        ctx.lineWidth = stroke.w || 1;
+        ctx.strokeStyle = stroke.c;
+        ctx.stroke();
+      }
+    },
+
+    // Dessine une tuile de sol (losange) à (gx,gy)
+    tile(ctx, gx, gy, fill, edge) {
+      const a = this.point(gx, gy);
+      const b = this.point(gx + 1, gy);
+      const c = this.point(gx + 1, gy + 1);
+      const d = this.point(gx, gy + 1);
+      this.poly(ctx, [a, b, c, d], fill, edge ? { c: edge, w: 1 } : null);
+    },
+
+    /* Dessine un cuboïde isométrique.
+       gx,gy : coin arrière (le plus haut à l'écran)
+       w,d   : emprise en tuiles (axe x, axe y)
+       h     : hauteur en pixels
+       pal   : { top, left, right, line }
+       Renvoie la silhouette (polygone écran) pour le hit-testing. */
+    box(ctx, gx, gy, w, d, h, pal) {
+      const A = this.point(gx, gy);          // arrière (haut)
+      const B = this.point(gx + w, gy);      // droite
+      const C = this.point(gx + w, gy + d);  // avant (bas)
+      const D = this.point(gx, gy + d);      // gauche
+      const At = { x: A.x, y: A.y - h };
+      const Bt = { x: B.x, y: B.y - h };
+      const Ct = { x: C.x, y: C.y - h };
+      const Dt = { x: D.x, y: D.y - h };
+
+      const line = pal.line ? { c: pal.line, w: 1 } : null;
+
+      // Face droite (gx+w constant)
+      this.poly(ctx, [B, C, Ct, Bt], pal.right, line);
+      // Face gauche/avant (gy+d constant)
+      this.poly(ctx, [D, C, Ct, Dt], pal.left, line);
+      // Face supérieure
+      this.poly(ctx, [At, Bt, Ct, Dt], pal.top, line);
+
+      // Silhouette (contour visible) pour hit-test
+      return [At, Bt, B, C, D, Dt];
+    },
+
+    // Cylindre isométrique (table ronde, tonneau...)
+    cylinder(ctx, gx, gy, rw, rd, h, pal) {
+      const c0 = this.point(gx, gy);
+      const cx = c0.x;
+      const cyTop = c0.y - h;
+      const cyBot = c0.y;
+      const ew = rw * (TW / 2);
+      const eh = rd * (TH / 2);
+
+      // corps
+      ctx.fillStyle = pal.left;
+      ctx.beginPath();
+      ctx.moveTo(cx - ew, cyTop);
+      ctx.lineTo(cx - ew, cyBot);
+      ctx.ellipse(cx, cyBot, ew, eh, 0, Math.PI, 0, true);
+      ctx.lineTo(cx + ew, cyTop);
+      ctx.closePath();
+      ctx.fill();
+      // ombrage droit
+      ctx.fillStyle = pal.right;
+      ctx.beginPath();
+      ctx.moveTo(cx, cyTop);
+      ctx.lineTo(cx, cyBot);
+      ctx.ellipse(cx, cyBot, ew, eh, 0, Math.PI, 0, true);
+      ctx.lineTo(cx + ew, cyTop);
+      ctx.closePath();
+      ctx.fill();
+      // dessus
+      ctx.fillStyle = pal.top;
+      ctx.beginPath();
+      ctx.ellipse(cx, cyTop, ew, eh, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (pal.line) {
+        ctx.strokeStyle = pal.line;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      return [
+        { x: cx - ew, y: cyTop - eh }, { x: cx + ew, y: cyTop - eh },
+        { x: cx + ew, y: cyBot + eh }, { x: cx - ew, y: cyBot + eh },
+      ];
+    },
+
+    // Point dans polygone (ray casting)
+    inPoly(px, py, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i].x, yi = poly[i].y;
+        const xj = poly[j].x, yj = poly[j].y;
+        const intersect =
+          yi > py !== yj > py &&
+          px < ((xj - xi) * (py - yi)) / (yj - yi) + xi;
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    },
+
+    // Éclaircit / assombrit une couleur hex
+    shade(hex, amt) {
+      const n = parseInt(hex.slice(1), 16);
+      let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      r = Math.max(0, Math.min(255, r + amt));
+      g = Math.max(0, Math.min(255, g + amt));
+      b = Math.max(0, Math.min(255, b + amt));
+      return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    },
+
+    // Construit une palette de faces à partir d'une couleur de base
+    palette(base, lineColor) {
+      return {
+        top: this.shade(base, 26),
+        left: base,
+        right: this.shade(base, -34),
+        line: lineColor || this.shade(base, -70),
+      };
+    },
+  };
+
+  global.Iso = Iso;
+})(window);
+</script>
+<script>
+/* =========================================================================
+   sprites.js — Sprites pixel-art procéduraux (mobilier, personnages, effets)
+   Chaque fonction dessine dans le contexte et renvoie une silhouette écran.
+   Expose un objet global `Sprites`.
+   ========================================================================= */
+(function (global) {
+  "use strict";
+  const I = global.Iso;
+
+  function dot(ctx, x, y, s, c) {
+    ctx.fillStyle = c;
+    ctx.fillRect(x, y, s, s);
+  }
+
+  const Sprites = {
+    /* --------- SOLS & MURS --------- */
+    floorZone(ctx, x0, y0, w, d, base, alt) {
+      for (let ix = 0; ix < w; ix++) {
+        for (let iy = 0; iy < d; iy++) {
+          const c = (ix + iy) % 2 === 0 ? base : alt;
+          I.tile(ctx, x0 + ix, y0 + iy, c, I.shade(base, -22));
+        }
+      }
+    },
+
+    // Mur arrière-gauche (le long de l'axe y, à gx constant)
+    wallLeft(ctx, gx, y0, len, h, base) {
+      const pal = I.palette(base);
+      for (let i = 0; i < len; i++) {
+        const A = I.point(gx, y0 + i);
+        const D = I.point(gx, y0 + i + 1);
+        I.poly(ctx, [
+          { x: A.x, y: A.y - h }, { x: D.x, y: D.y - h },
+          { x: D.x, y: D.y }, { x: A.x, y: A.y },
+        ], pal.right, { c: pal.line, w: 1 });
+      }
+    },
+
+    // Mur arrière-droit (le long de l'axe x, à gy constant)
+    wallRight(ctx, x0, gy, len, h, base) {
+      const pal = I.palette(base);
+      for (let i = 0; i < len; i++) {
+        const A = I.point(x0 + i, gy);
+        const B = I.point(x0 + i + 1, gy);
+        I.poly(ctx, [
+          { x: A.x, y: A.y - h }, { x: B.x, y: B.y - h },
+          { x: B.x, y: B.y }, { x: A.x, y: A.y },
+        ], pal.left, { c: pal.line, w: 1 });
+      }
+    },
+
+    /* --------- CUISINE --------- */
+    // Piano de cuisson / four
+    four(ctx, gx, gy) {
+      const steel = I.palette("#8f98a3");
+      const sil = I.box(ctx, gx, gy, 1.7, 1, 34, steel);
+      const t = I.point(gx + 0.85, gy + 0.5);
+      const topY = t.y - 34;
+      // plaques
+      for (let i = 0; i < 2; i++) {
+        dot(ctx, t.x - 20 + i * 22, topY - 2, 12, "#2b2f36");
+        dot(ctx, t.x - 18 + i * 22, topY, 8, "#3a3f47");
+      }
+      // porte de four (face avant gauche)
+      const f = I.point(gx, gy + 1);
+      dot(ctx, f.x + 6, f.y - 26, 22, "#2b2f36");
+      dot(ctx, f.x + 10, f.y - 22, 14, "#454b54");
+      dot(ctx, f.x + 12, f.y - 12, 10, "#1c1f24"); // vitre
+      return sil;
+    },
+
+    friteuse(ctx, gx, gy) {
+      const steel = I.palette("#9aa3ad");
+      const sil = I.box(ctx, gx, gy, 0.85, 0.85, 26, steel);
+      const t = I.point(gx + 0.42, gy + 0.42);
+      // bacs d'huile
+      dot(ctx, t.x - 12, t.y - 30, 10, "#caa23a");
+      dot(ctx, t.x + 2, t.y - 30, 10, "#caa23a");
+      dot(ctx, t.x - 11, t.y - 29, 8, "#e6c860");
+      dot(ctx, t.x + 3, t.y - 29, 8, "#e6c860");
+      return sil;
+    },
+
+    // Hotte aspirante (suspendue)
+    hotte(ctx, gx, gy) {
+      const pal = I.palette("#b6bec7");
+      return I.box(ctx, gx, gy, 1.7, 1, 12, pal); // dessinée haute via origine décalée
+    },
+
+    tableauElec(ctx, gx, gy) {
+      const pal = I.palette("#d7d2b4");
+      const sil = I.box(ctx, gx, gy, 0.5, 0.35, 22, pal);
+      const f = I.point(gx, gy + 0.35);
+      dot(ctx, f.x + 3, f.y - 18, 12, "#b8b28c");
+      // disjoncteurs
+      for (let i = 0; i < 3; i++) dot(ctx, f.x + 5 + i * 3, f.y - 15, 2, "#3a3f47");
+      dot(ctx, f.x + 5, f.y - 10, 8, "#e2c14a"); // étiquette danger
+      dot(ctx, f.x + 8, f.y - 8, 2, "#000");
+      return sil;
+    },
+
+    frigo(ctx, gx, gy) {
+      const pal = I.palette("#c9d0d6");
+      const sil = I.box(ctx, gx, gy, 1, 1, 44, pal);
+      const f = I.point(gx, gy + 1);
+      // poignée verticale
+      dot(ctx, f.x + 8, f.y - 40, 3, "#5a6069");
+      dot(ctx, f.x + 8, f.y - 30, 3, "#5a6069");
+      // séparation portes
+      ctx.strokeStyle = I.shade("#c9d0d6", -40);
+      ctx.beginPath();
+      ctx.moveTo(f.x + 2, f.y - 42);
+      ctx.lineTo(f.x + 2, f.y - 2);
+      ctx.stroke();
+      return sil;
+    },
+
+    // Plonge / évier (plomberie)
+    evier(ctx, gx, gy) {
+      const pal = I.palette("#aeb6bf");
+      const sil = I.box(ctx, gx, gy, 1.7, 0.9, 20, pal);
+      const t = I.point(gx + 0.85, gy + 0.45);
+      dot(ctx, t.x - 16, t.y - 22, 12, "#5b6570"); // bac
+      dot(ctx, t.x + 2, t.y - 22, 12, "#5b6570");
+      dot(ctx, t.x - 14, t.y - 20, 8, "#7d8791");
+      dot(ctx, t.x + 4, t.y - 20, 8, "#7d8791");
+      // robinet
+      ctx.strokeStyle = "#cfd6dc";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(t.x + 14, t.y - 20);
+      ctx.lineTo(t.x + 14, t.y - 34);
+      ctx.lineTo(t.x + 4, t.y - 34);
+      ctx.stroke();
+      return sil;
+    },
+
+    /* --------- RÉSERVE --------- */
+    etagere(ctx, gx, gy, d) {
+      d = d || 2.4;
+      const pal = I.palette("#9c6b3f");
+      const sil = I.box(ctx, gx, gy, 0.8, d, 40, pal);
+      // cartons / conserves sur les niveaux
+      const cols = ["#c98b4e", "#d8a15f", "#b5793d", "#e0b070"];
+      for (let lvl = 0; lvl < 3; lvl++) {
+        const yy = lvl * 13;
+        for (let j = 0; j < Math.floor(d * 1.6); j++) {
+          const p = I.point(gx + 0.1, gy + 0.2 + j * 0.6);
+          dot(ctx, p.x + 2, p.y - 36 + yy, 9, cols[(j + lvl) % cols.length]);
+          dot(ctx, p.x + 3, p.y - 35 + yy, 6, I.shade(cols[(j + lvl) % cols.length], 25));
+        }
+      }
+      return sil;
+    },
+
+    /* --------- SALLE --------- */
+    bar(ctx, gx, gy, d) {
+      d = d || 3;
+      const wood = I.palette("#7a4a2b");
+      const sil = I.box(ctx, gx, gy, 0.9, d, 30, wood);
+      // comptoir plus clair
+      const A = I.point(gx, gy), B = I.point(gx + 0.9, gy);
+      const C = I.point(gx + 0.9, gy + d), D = I.point(gx, gy + d);
+      I.poly(ctx, [
+        { x: A.x, y: A.y - 33 }, { x: B.x, y: B.y - 33 },
+        { x: C.x, y: C.y - 33 }, { x: D.x, y: D.y - 33 },
+      ], "#9c6b3f");
+      return sil;
+    },
+
+    tableRonde(ctx, gx, gy) {
+      const chairPal = I.palette("#5a4632");
+      // chaises (4)
+      I.box(ctx, gx - 0.55, gy + 0.35, 0.35, 0.35, 16, chairPal);
+      I.box(ctx, gx + 0.85, gy + 0.35, 0.35, 0.35, 16, chairPal);
+      I.box(ctx, gx + 0.35, gy - 0.55, 0.35, 0.35, 16, chairPal);
+      I.box(ctx, gx + 0.35, gy + 0.85, 0.35, 0.35, 16, chairPal);
+      // table
+      const pal = I.palette("#c24d3f");
+      const sil = I.cylinder(ctx, gx + 0.5, gy + 0.5, 0.7, 0.7, 26, pal);
+      // nappe reflet + couverts
+      const t = I.point(gx + 0.5, gy + 0.5);
+      dot(ctx, t.x - 3, t.y - 30, 4, "#e7ded0");
+      dot(ctx, t.x + 4, t.y - 29, 2, "#cfc7ba");
+      return sil;
+    },
+
+    /* --------- ENTRÉE / TERRASSE --------- */
+    vitrine(ctx, gx, gy, d) {
+      d = d || 2.4;
+      const frame = I.palette("#3f4a57");
+      const sil = I.box(ctx, gx, gy, 0.18, d, 46, frame);
+      // vitre teintée
+      const A = I.point(gx + 0.09, gy);
+      const D = I.point(gx + 0.09, gy + d);
+      I.poly(ctx, [
+        { x: A.x, y: A.y - 44 }, { x: D.x, y: D.y - 44 },
+        { x: D.x, y: D.y - 4 }, { x: A.x, y: A.y - 4 },
+      ], "rgba(150,205,225,0.45)");
+      // reflets
+      ctx.strokeStyle = "rgba(255,255,255,0.35)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < d; i++) {
+        const p = I.point(gx + 0.09, gy + i + 0.3);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y - 38);
+        ctx.lineTo(p.x, p.y - 12);
+        ctx.stroke();
+      }
+      return sil;
+    },
+
+    plante(ctx, gx, gy) {
+      const pot = I.palette("#a4562f");
+      const sil = I.box(ctx, gx, gy, 0.5, 0.5, 14, pot);
+      const t = I.point(gx + 0.25, gy + 0.25);
+      dot(ctx, t.x - 8, t.y - 30, 8, "#2f7d3f");
+      dot(ctx, t.x, t.y - 34, 8, "#3a9350");
+      dot(ctx, t.x - 4, t.y - 24, 8, "#276a35");
+      dot(ctx, t.x + 4, t.y - 26, 6, "#3a9350");
+      return sil;
+    },
+
+    extincteur(ctx, gx, gy) {
+      const pal = I.palette("#c0392b");
+      const sil = I.box(ctx, gx, gy, 0.3, 0.3, 18, pal);
+      const t = I.point(gx + 0.15, gy + 0.15);
+      dot(ctx, t.x - 3, t.y - 20, 5, "#2b2f36");
+      return sil;
+    },
+
+    /* --------- PERSONNAGES --------- */
+    // Personnage simple façon avatar : tête, torse, jambes
+    perso(ctx, gx, gy, colors, opts) {
+      opts = opts || {};
+      const p = I.point(gx, gy);
+      const x = p.x, y = p.y - (opts.lift || 0);
+      const fallen = opts.fallen;
+      if (fallen) {
+        // couché au sol
+        dot(ctx, x - 12, y - 6, 24, colors.body);
+        dot(ctx, x + 10, y - 8, 9, colors.skin);
+        return [{ x: x - 14, y: y - 12 }, { x: x + 20, y: y - 12 }, { x: x + 20, y: y + 4 }, { x: x - 14, y: y + 4 }];
+      }
+      // ombre
+      ctx.fillStyle = "rgba(0,0,0,0.18)";
+      ctx.beginPath();
+      ctx.ellipse(x, y, 9, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // jambes
+      dot(ctx, x - 5, y - 12, 4, colors.legs);
+      dot(ctx, x + 1, y - 12, 4, colors.legs);
+      // torse
+      dot(ctx, x - 6, y - 26, 12, colors.body);
+      dot(ctx, x - 5, y - 25, 10, I.shade(colors.body, 18));
+      // bras
+      dot(ctx, x - 8, y - 24, 3, colors.body);
+      dot(ctx, x + 5, y - 24, 3, colors.body);
+      // tête
+      dot(ctx, x - 5, y - 38, 10, colors.skin);
+      dot(ctx, x - 5, y - 40, 10, colors.hair);
+      dot(ctx, x - 5, y - 34, 10, colors.skin);
+      // yeux
+      dot(ctx, x - 3, y - 31, 2, "#222");
+      dot(ctx, x + 1, y - 31, 2, "#222");
+      return [{ x: x - 10, y: y - 42 }, { x: x + 8, y: y - 42 }, { x: x + 8, y: y }, { x: x - 10, y: y }];
+    },
+
+    /* --------- EFFETS DE SINISTRE --------- */
+    fire(ctx, sx, sy, t, scale) {
+      scale = scale || 1;
+      const n = 14;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + t * 3;
+        const r = (8 + Math.sin(t * 6 + i) * 5) * scale;
+        const fx = sx + Math.cos(a) * r * 0.7;
+        const fy = sy - Math.abs(Math.sin(t * 5 + i)) * 26 * scale - 4;
+        const cols = ["#ffd23f", "#ff8c1a", "#ff5722", "#e53935"];
+        const c = cols[i % cols.length];
+        const s = (3 + Math.sin(t * 7 + i) * 2) * scale;
+        dot(ctx, fx, fy, Math.max(2, s), c);
+      }
+      // coeur
+      dot(ctx, sx - 4 * scale, sy - 10 * scale, 8 * scale, "#ffce3a");
+    },
+
+    smoke(ctx, sx, sy, t, scale) {
+      scale = scale || 1;
+      for (let i = 0; i < 6; i++) {
+        const ph = (t * 0.6 + i / 6) % 1;
+        const fy = sy - ph * 60 * scale;
+        const fx = sx + Math.sin(t * 2 + i) * 10 * scale;
+        const alpha = 0.35 * (1 - ph);
+        ctx.fillStyle = `rgba(70,70,80,${alpha})`;
+        ctx.beginPath();
+        ctx.arc(fx, fy, (5 + ph * 10) * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    },
+
+    sparks(ctx, sx, sy, t) {
+      const flash = (Math.sin(t * 20) + 1) / 2;
+      ctx.fillStyle = `rgba(255,240,140,${0.3 + flash * 0.5})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 14 + flash * 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fff27a";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2 + t * 5;
+        const r = 6 + ((t * 60 + i * 9) % 22);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r);
+        ctx.stroke();
+      }
+      // éclair
+      if (flash > 0.7) {
+        ctx.strokeStyle = "#9be7ff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + 6, sy + 12);
+        ctx.lineTo(sx - 4, sy + 16);
+        ctx.lineTo(sx + 4, sy + 30);
+        ctx.stroke();
+      }
+    },
+
+    water(ctx, cx, cy, t, w, h) {
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = "#3d8fd1";
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, w, h, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.8;
+      ctx.strokeStyle = "#7fc4f0";
+      for (let i = 0; i < 3; i++) {
+        const r = ((t * 40 + i * 20) % Math.max(w, 30));
+        ctx.globalAlpha = 0.4 * (1 - r / Math.max(w, 30));
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, r, r * (h / w), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    },
+
+    // Vitre brisée
+    brokenGlass(ctx, poly) {
+      const cx = (poly[0].x + poly[2].x) / 2;
+      const cy = (poly[0].y + poly[2].y) / 2;
+      ctx.strokeStyle = "rgba(255,255,255,0.85)";
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a) * (18 + (i % 3) * 8), cy + Math.sin(a) * (24 + (i % 2) * 8));
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "rgba(200,230,245,0.6)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+      ctx.stroke();
+    },
+
+    // Bulle "!" d'alerte
+    alertBubble(ctx, sx, sy) {
+      ctx.fillStyle = "#e53935";
+      ctx.beginPath();
+      ctx.arc(sx, sy, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 14px monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("!", sx, sy + 1);
+    },
+
+    // Bouclier "protégé"
+    shield(ctx, sx, sy) {
+      ctx.fillStyle = "#2ecc71";
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 9);
+      ctx.lineTo(sx + 8, sy - 5);
+      ctx.lineTo(sx + 8, sy + 3);
+      ctx.lineTo(sx, sy + 10);
+      ctx.lineTo(sx - 8, sy + 3);
+      ctx.lineTo(sx - 8, sy - 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#eafff1";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(sx - 4, sy);
+      ctx.lineTo(sx - 1, sy + 4);
+      ctx.lineTo(sx + 5, sy - 4);
+      ctx.stroke();
+    },
+  };
+
+  global.Sprites = Sprites;
+})(window);
+</script>
+<script>
+/* =========================================================================
+   scene.js — Données métier : garanties d'assurance + carte du restaurant.
+   Expose `GARANTIES` (liste ordonnée) et `SCENE` (layout isométrique).
+   ========================================================================= */
+(function (global) {
+  "use strict";
+
+  /* --------- GARANTIES D'ASSURANCE PROFESSIONNELLE --------- */
+  // Chaque garantie couvre un ou plusieurs éléments du restaurant.
+  // Si elle n'est pas souscrite, le(s) sinistre(s) associé(s) se déclenche(nt).
+  const GARANTIES = [
+    {
+      id: "rc_pro",
+      nom: "Responsabilité Civile Pro",
+      court: "RC Pro",
+      icon: "🤝",
+      couleur: "#4f9dde",
+      prix: "≈ 15 €/mois",
+      desc:
+        "Couvre les dommages causés à un tiers dans le cadre de l'activité : " +
+        "un client qui glisse, une intoxication alimentaire, un serveur qui " +
+        "renverse un plat brûlant sur un convive.",
+      elements: ["salle", "terrasse"],
+      sinistre: {
+        titre: "Un client se blesse en salle",
+        recit:
+          "Un client glisse sur le sol mouillé de la salle et se fracture le " +
+          "poignet. Sans RC Pro, les frais médicaux et l'indemnisation sont " +
+          "à votre charge : jusqu'à plusieurs dizaines de milliers d'euros.",
+      },
+    },
+    {
+      id: "incendie",
+      nom: "Multirisque Incendie",
+      court: "Incendie",
+      icon: "🔥",
+      couleur: "#e8623c",
+      prix: "≈ 40 €/mois",
+      desc:
+        "Couvre les départs de feu liés à la cuisine : piano de cuisson, " +
+        "friteuse, accumulation de graisse dans la hotte. Prend en charge " +
+        "les dégâts au local, au matériel et aux locaux voisins.",
+      elements: ["four", "friteuse"],
+      sinistre: {
+        titre: "Départ de feu à la friteuse",
+        recit:
+          "Une friteuse surchauffe et enflamme la hotte. Le feu se propage au " +
+          "piano de cuisson. Sans garantie incendie, la remise en état de la " +
+          "cuisine et la perte du matériel ne sont pas indemnisées.",
+      },
+    },
+    {
+      id: "elec",
+      nom: "Dégâts électriques & Bris de machine",
+      court: "Électrique",
+      icon: "⚡",
+      couleur: "#f0b429",
+      prix: "≈ 22 €/mois",
+      desc:
+        "Couvre les courts-circuits au tableau électrique et la panne des " +
+        "machines vitales (chambre froide, frigo) ainsi que la perte de la " +
+        "marchandise réfrigérée.",
+      elements: ["tableau", "frigo"],
+      sinistre: {
+        titre: "Court-circuit et frigo en panne",
+        recit:
+          "Une surtension fait disjoncter le tableau électrique. La chambre " +
+          "froide s'arrête, toute la marchandise est perdue. Sans garantie, " +
+          "réparation et stock perdu restent à votre charge.",
+      },
+    },
+    {
+      id: "eaux",
+      nom: "Dégât des eaux",
+      court: "Dégât des eaux",
+      icon: "💧",
+      couleur: "#33b5c9",
+      prix: "≈ 12 €/mois",
+      desc:
+        "Couvre les fuites de plomberie, la plonge, les canalisations. Prend " +
+        "en charge le séchage, les réparations et les dommages aux locaux " +
+        "voisins en cas d'infiltration.",
+      elements: ["evier"],
+      sinistre: {
+        titre: "Fuite à la plonge",
+        recit:
+          "Un raccord cède sous l'évier pendant la nuit. La cuisine est " +
+          "inondée et l'eau s'infiltre chez le voisin du dessous. Sans " +
+          "garantie, les dégâts et le recours du voisin sont à votre charge.",
+      },
+    },
+    {
+      id: "vol",
+      nom: "Vol & Vandalisme",
+      court: "Vol",
+      icon: "🔒",
+      couleur: "#9b6dd6",
+      prix: "≈ 18 €/mois",
+      desc:
+        "Couvre le cambriolage, l'effraction, le bris de vitrine et le vol de " +
+        "la caisse ou du stock en réserve.",
+      elements: ["stock", "vitrine", "bar"],
+      sinistre: {
+        titre: "Cambriolage nocturne",
+        recit:
+          "La vitrine est fracturée pendant la nuit, la caisse est vidée et " +
+          "le stock de la réserve emporté. Sans garantie vol, ni le bris de " +
+          "glace ni les marchandises ne sont remboursés.",
+      },
+    },
+    {
+      id: "pertes",
+      nom: "Perte d'exploitation",
+      court: "Perte d'exploit.",
+      icon: "📉",
+      couleur: "#e0568b",
+      prix: "≈ 25 €/mois",
+      desc:
+        "Compense la perte de chiffre d'affaires quand un sinistre force la " +
+        "fermeture. Prend en charge les charges fixes (loyer, salaires) le " +
+        "temps de rouvrir.",
+      elements: ["global"],
+      sinistre: {
+        titre: "Fermeture forcée du restaurant",
+        recit:
+          "Après un sinistre, le restaurant doit fermer plusieurs semaines. " +
+          "Sans perte d'exploitation, loyer et salaires continuent de courir " +
+          "à vide, sans le moindre revenu pour les couvrir.",
+      },
+    },
+  ];
+
+  const GAR_BY_ID = {};
+  GARANTIES.forEach((g) => (GAR_BY_ID[g.id] = g));
+
+  /* --------- CARTE DU RESTAURANT (grille isométrique) --------- */
+  const SCENE = {
+    grid: { w: 12, d: 9 },
+
+    zones: [
+      { id: "cuisine", nom: "Cuisine", x: 0, y: 0, w: 5, d: 4, base: "#d9d2c4", alt: "#cfc7b7" },
+      { id: "reserve", nom: "Réserve", x: 0, y: 4, w: 5, d: 5, base: "#c8bfa9", alt: "#bfb69f" },
+      { id: "salle", nom: "Salle", x: 5, y: 0, w: 7, d: 6, base: "#c9a97e", alt: "#c0a074" },
+      { id: "terrasse", nom: "Entrée / Terrasse", x: 5, y: 6, w: 7, d: 3, base: "#a9b58e", alt: "#a0ad82" },
+    ],
+
+    walls: [
+      { type: "right", x: 0, y: 0, len: 12, h: 60, base: "#efe9dc" }, // fond
+      { type: "left", x: 0, y: 0, len: 9, h: 60, base: "#e3ddd0" },   // gauche
+      // séparation cuisine / réserve
+      { type: "right", x: 0, y: 4, len: 5, h: 16, base: "#b7ad97" },
+      // séparation cuisine / salle
+      { type: "left", x: 5, y: 0, len: 6, h: 16, base: "#b7ad97" },
+    ],
+
+    // Éléments (mobilier). interactive:true => point de risque au survol.
+    items: [
+      /* ---- CUISINE ---- */
+      {
+        id: "four", kind: "four", gx: 0.2, gy: 0.15, w: 1.7, d: 1, interactive: true,
+        garantie: "incendie", zone: "cuisine",
+        tip: {
+          titre: "Piano de cuisson & Four",
+          risque: "Risque d'incendie",
+          desc: "Flammes nues, gaz, graisses : première cause d'incendie en restauration.",
+          garantie: "Multirisque Incendie",
+        },
+      },
+      {
+        id: "friteuse", kind: "friteuse", gx: 2.15, gy: 0.15, w: 0.85, d: 0.85, interactive: true,
+        garantie: "incendie", zone: "cuisine",
+        tip: {
+          titre: "Friteuse",
+          risque: "Risque d'incendie / brûlure",
+          desc: "Bains d'huile à 180°C. Une surchauffe peut enflammer la hotte en secondes.",
+          garantie: "Multirisque Incendie",
+        },
+      },
+      {
+        id: "tableau", kind: "tableauElec", gx: 3.5, gy: 0.1, w: 0.5, d: 0.35, interactive: true,
+        garantie: "elec", zone: "cuisine",
+        tip: {
+          titre: "Tableau électrique",
+          risque: "Risque de court-circuit",
+          desc: "Forte charge électrique (fours, froid). Surtensions et courts-circuits fréquents.",
+          garantie: "Dégâts électriques",
+        },
+      },
+      {
+        id: "evier", kind: "evier", gx: 0.2, gy: 2.0, w: 1.7, d: 0.9, interactive: true,
+        garantie: "eaux", zone: "cuisine",
+        tip: {
+          titre: "Plonge & Plomberie",
+          risque: "Risque de dégât des eaux",
+          desc: "Raccords sous pression en continu. Une fuite peut inonder et toucher les voisins.",
+          garantie: "Dégât des eaux",
+        },
+      },
+      {
+        id: "frigo", kind: "frigo", gx: 3.3, gy: 1.9, w: 1, d: 1, interactive: true,
+        garantie: "elec", zone: "cuisine",
+        tip: {
+          titre: "Chambre froide / Frigo",
+          risque: "Bris de machine",
+          desc: "Une panne = toute la marchandise réfrigérée perdue en quelques heures.",
+          garantie: "Dégâts électriques & Bris de machine",
+        },
+      },
+      { id: "extincteur", kind: "extincteur", gx: 3.75, gy: 2.9, w: 0.3, d: 0.3 },
+
+      /* ---- RÉSERVE ---- */
+      {
+        id: "stock", kind: "etagere", gx: 0.3, gy: 4.4, w: 0.8, d: 3.2, interactive: true,
+        garantie: "vol", zone: "reserve",
+        tip: {
+          titre: "Réserve & Stock",
+          risque: "Risque de vol",
+          desc: "Denrées, alcools, matériel : cible d'un cambriolage par effraction.",
+          garantie: "Vol & Vandalisme",
+        },
+      },
+      { id: "stock2", kind: "etagere", gx: 1.5, gy: 4.4, w: 0.8, d: 3.2 },
+
+      /* ---- SALLE ---- */
+      {
+        id: "bar", kind: "bar", gx: 5.05, gy: 0.3, w: 0.9, d: 3.4, interactive: true,
+        garantie: "vol", zone: "salle",
+        tip: {
+          titre: "Bar & Caisse",
+          risque: "Risque de vol de caisse",
+          desc: "Espèces et TPE. Point sensible en cas d'effraction ou de vol à main armée.",
+          garantie: "Vol & Vandalisme",
+        },
+      },
+      {
+        id: "salle", kind: "table", gx: 7, gy: 1, w: 1, d: 1, interactive: true,
+        garantie: "rc_pro", zone: "salle",
+        tip: {
+          titre: "Salle & Clients",
+          risque: "Responsabilité civile",
+          desc: "Chute, brûlure, intoxication : vous êtes responsable des dommages aux clients.",
+          garantie: "RC Professionnelle",
+        },
+      },
+      { id: "t2", kind: "table", gx: 9.2, gy: 1, w: 1, d: 1 },
+      { id: "t3", kind: "table", gx: 7, gy: 3.1, w: 1, d: 1 },
+      { id: "t4", kind: "table", gx: 9.2, gy: 3.1, w: 1, d: 1 },
+      { id: "plante1", kind: "plante", gx: 10.7, gy: 0.4, w: 0.5, d: 0.5 },
+
+      /* ---- ENTRÉE / TERRASSE ---- */
+      {
+        id: "vitrine", kind: "vitrine", gx: 11.0, gy: 5.7, w: 0.18, d: 3.1, interactive: true,
+        garantie: "vol", zone: "terrasse",
+        tip: {
+          titre: "Vitrine & Devanture",
+          risque: "Bris de glace",
+          desc: "Vitrage exposé à la rue : vandalisme, effraction, bris accidentel.",
+          garantie: "Vol & Vandalisme (Bris de glace)",
+        },
+      },
+      {
+        id: "terrasse", kind: "table", gx: 6.4, gy: 7, w: 1, d: 1, interactive: true,
+        garantie: "rc_pro", zone: "terrasse",
+        tip: {
+          titre: "Terrasse",
+          risque: "Responsabilité civile",
+          desc: "Mobilier sur voie publique, passage : risque accru d'accident client.",
+          garantie: "RC Professionnelle",
+        },
+      },
+      { id: "tt2", kind: "table", gx: 8.6, gy: 7, w: 1, d: 1 },
+      { id: "plante2", kind: "plante", gx: 10.4, gy: 7.4, w: 0.5, d: 0.5 },
+    ],
+
+    // Personnages (vie du restaurant)
+    persos: [
+      { id: "serveur", gx: 6.2, gy: 4.6, role: "serveur",
+        colors: { skin: "#e8b48a", hair: "#3a2a1a", body: "#2c3e50", legs: "#1c2833" } },
+      { id: "client1", gx: 7.5, gy: 1.5, role: "client",
+        colors: { skin: "#f0c49a", hair: "#5a3a1a", body: "#c0392b", legs: "#34495e" } },
+      { id: "client2", gx: 9.7, gy: 3.6, role: "client",
+        colors: { skin: "#d9a06a", hair: "#222", body: "#27ae60", legs: "#2c3e50" } },
+    ],
+  };
+
+  global.GARANTIES = GARANTIES;
+  global.GAR_BY_ID = GAR_BY_ID;
+  global.SCENE = SCENE;
+})(window);
+</script>
+<script>
+/* =========================================================================
+   app.js — Application : rendu continu, survol, parcours en étapes, sinistres.
+   ========================================================================= */
+(function (global) {
+  "use strict";
+  const I = global.Iso;
+  const Sprites = global.Sprites;
+  const SCENE = global.SCENE;
+  const GARANTIES = global.GARANTIES;
+  const GAR = global.GAR_BY_ID;
+
+  const W = 940, H = 640;
+
+  // ---- État ----
+  const state = {
+    step: "intro",             // intro | explore | protect | result
+    metier: null,
+    choices: {},               // garantieId -> bool (souscrite)
+    hoveredId: null,
+    time: 0,
+    silhouettes: [],           // {id, poly, item} recalculés à chaque frame
+    resultRevealed: 0,         // pour animation d'apparition des sinistres
+  };
+  GARANTIES.forEach((g) => (state.choices[g.id] = false));
+
+  // ---- DOM ----
+  let canvas, ctx, tooltip, side, stepperEl, introEl, stageWrap;
+
+  function $(sel) { return document.querySelector(sel); }
+  function el(tag, cls, html) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+
+  // ========================================================================
+  //  RENDU
+  // ========================================================================
+  function computeOrigin() {
+    I.setOrigin(430, 150);
+  }
+
+  function drawItem(item, highlight) {
+    const g = item;
+    let sil = null;
+    switch (item.kind) {
+      case "four": sil = Sprites.four(ctx, g.gx, g.gy); break;
+      case "friteuse": sil = Sprites.friteuse(ctx, g.gx, g.gy); break;
+      case "tableauElec": sil = Sprites.tableauElec(ctx, g.gx, g.gy); break;
+      case "evier": sil = Sprites.evier(ctx, g.gx, g.gy); break;
+      case "frigo": sil = Sprites.frigo(ctx, g.gx, g.gy); break;
+      case "etagere": sil = Sprites.etagere(ctx, g.gx, g.gy, g.d); break;
+      case "bar": sil = Sprites.bar(ctx, g.gx, g.gy, g.d); break;
+      case "table": sil = Sprites.tableRonde(ctx, g.gx, g.gy); break;
+      case "plante": sil = Sprites.plante(ctx, g.gx, g.gy); break;
+      case "extincteur": sil = Sprites.extincteur(ctx, g.gx, g.gy); break;
+      case "vitrine": sil = Sprites.vitrine(ctx, g.gx, g.gy, g.d); break;
+    }
+    return sil;
+  }
+
+  function itemCenter(item) {
+    const c = I.point(item.gx + item.w / 2, item.gy + item.d / 2);
+    return { x: c.x, y: c.y - 20 };
+  }
+
+  function sortKey(o) {
+    const w = o.w || 0.4, d = o.d || 0.4;
+    return (o.gx + w) + (o.gy + d);
+  }
+
+  function outline(poly, color, glow) {
+    ctx.save();
+    if (glow) { ctx.shadowColor = color; ctx.shadowBlur = 14; }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(poly[0].x, poly[0].y);
+    for (let i = 1; i < poly.length; i++) ctx.lineTo(poly[i].x, poly[i].y);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+
+    // fond dégradé
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#2a2140");
+    bg.addColorStop(1, "#1a1530");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    computeOrigin();
+
+    // sols
+    SCENE.zones.forEach((z) => Sprites.floorZone(ctx, z.x, z.y, z.w, z.d, z.base, z.alt));
+
+    // libellés de zones
+    ctx.save();
+    ctx.font = "10px 'Courier New', monospace";
+    ctx.fillStyle = "rgba(40,30,20,0.45)";
+    ctx.textAlign = "center";
+    SCENE.zones.forEach((z) => {
+      const c = I.point(z.x + z.w / 2, z.y + z.d / 2);
+      ctx.fillText(z.nom.toUpperCase(), c.x, c.y);
+    });
+    ctx.restore();
+
+    // murs
+    SCENE.walls.forEach((wl) => {
+      if (wl.type === "right") Sprites.wallRight(ctx, wl.x, wl.y, wl.len, wl.h, wl.base);
+      else Sprites.wallLeft(ctx, wl.x, wl.y, wl.len, wl.h, wl.base);
+    });
+
+    // renderables triés en profondeur (mobilier + personnages)
+    const renders = [];
+    SCENE.items.forEach((it) => renders.push({ kind: "item", ref: it, key: sortKey(it) }));
+    SCENE.persos.forEach((p) => {
+      // en résultat, un client tombe (sinistre RC Pro non couvert)
+      renders.push({ kind: "perso", ref: p, key: p.gx + p.gy + 0.5 });
+    });
+    renders.sort((a, b) => a.key - b.key);
+
+    state.silhouettes = [];
+    const bob = Math.sin(state.time * 2) * 1.2;
+
+    renders.forEach((r) => {
+      if (r.kind === "item") {
+        const sil = drawItem(r.ref);
+        if (r.ref.interactive && sil) {
+          state.silhouettes.push({ id: r.ref.id, poly: sil, item: r.ref });
+        }
+      } else {
+        drawPerso(r.ref, bob);
+      }
+    });
+
+    // surbrillances selon l'étape
+    if (state.step === "explore") {
+      // pastilles de risque + survol
+      state.silhouettes.forEach((s) => {
+        const gr = GAR[s.item.garantie];
+        drawRiskPin(s.item, gr, s.id === state.hoveredId);
+        if (s.id === state.hoveredId) outline(s.poly, "#ffffff", true);
+      });
+    } else if (state.step === "protect") {
+      state.silhouettes.forEach((s) => {
+        const covered = state.choices[s.item.garantie];
+        const col = covered ? "#2ecc71" : "#e74c3c";
+        outline(s.poly, col, s.id === state.hoveredId);
+        const c = itemCenter(s.item);
+        if (covered) Sprites.shield(ctx, c.x, c.y - 24);
+        else Sprites.alertBubble(ctx, c.x, c.y - 24);
+      });
+    } else if (state.step === "result") {
+      drawResultEffects();
+    }
+  }
+
+  function drawPerso(p, bob) {
+    // en résultat : client à terre si RC Pro non couverte
+    if (state.step === "result" && p.role === "client" && p.id === "client1" &&
+        !state.choices.rc_pro) {
+      Sprites.perso(ctx, p.gx + 0.6, p.gy + 0.6, p.colors, { fallen: true });
+      return;
+    }
+    const lift = p.role === "client" ? 0 : bob;
+    Sprites.perso(ctx, p.gx, p.gy, p.colors, { lift: Math.max(0, lift) });
+  }
+
+  function drawRiskPin(item, gr, active) {
+    const c = itemCenter(item);
+    const y = c.y - 30 + Math.sin(state.time * 3 + item.gx) * 2;
+    ctx.save();
+    // tige
+    ctx.strokeStyle = "rgba(0,0,0,0.25)";
+    ctx.beginPath();
+    ctx.moveTo(c.x, c.y);
+    ctx.lineTo(c.x, y);
+    ctx.stroke();
+    // pastille
+    ctx.fillStyle = gr.couleur;
+    ctx.beginPath();
+    ctx.arc(c.x, y, active ? 11 : 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.font = (active ? "12" : "10") + "px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("?", c.x, y + 1);
+    ctx.restore();
+  }
+
+  function drawResultEffects() {
+    const t = state.time;
+    const byId = {};
+    SCENE.items.forEach((it) => (byId[it.id] = it));
+
+    function centerOf(id, dy) {
+      const it = byId[id];
+      if (!it) return null;
+      const c = itemCenter(it);
+      return { x: c.x, y: c.y + (dy || 0) };
+    }
+
+    GARANTIES.forEach((g) => {
+      const covered = state.choices[g.id];
+      if (covered) {
+        // bouclier vert sur les éléments couverts
+        g.elements.forEach((eid) => {
+          const c = centerOf(eid, -22);
+          if (c) Sprites.shield(ctx, c.x, c.y);
+        });
+        return;
+      }
+      // sinistre !
+      switch (g.id) {
+        case "incendie": {
+          ["four", "friteuse"].forEach((id) => {
+            const c = centerOf(id, -6);
+            if (c) { Sprites.smoke(ctx, c.x, c.y - 20, t, 1); Sprites.fire(ctx, c.x, c.y, t, 1.1); }
+          });
+          break;
+        }
+        case "elec": {
+          const c = centerOf("tableau", -8);
+          if (c) Sprites.sparks(ctx, c.x, c.y, t);
+          const f = centerOf("frigo", -30);
+          if (f) Sprites.alertBubble(ctx, f.x, f.y);
+          break;
+        }
+        case "eaux": {
+          const it = byId["evier"];
+          const base = I.point(it.gx + it.w / 2, it.gy + it.d + 0.6);
+          Sprites.water(ctx, base.x, base.y, t, 46, 22);
+          break;
+        }
+        case "vol": {
+          const v = byId["vitrine"];
+          if (v) Sprites.brokenGlass(ctx, [
+            I.point(v.gx, v.gy), I.point(v.gx, v.gy),
+            I.point(v.gx + 0.1, v.gy + v.d), I.point(v.gx + 0.1, v.gy + v.d),
+          ]);
+          ["bar", "stock"].forEach((id) => {
+            const c = centerOf(id, -26);
+            if (c) Sprites.alertBubble(ctx, c.x, c.y);
+          });
+          break;
+        }
+        case "rc_pro": {
+          const c = centerOf("salle", -34);
+          if (c) Sprites.alertBubble(ctx, c.x + 18, c.y);
+          break;
+        }
+        case "pertes": {
+          // bandeau FERMÉ si un sinistre a eu lieu
+          const anySinistre = GARANTIES.some((x) => x.id !== "pertes" && !state.choices[x.id]);
+          if (anySinistre) drawClosedBanner(t);
+          break;
+        }
+      }
+    });
+  }
+
+  function drawClosedBanner(t) {
+    ctx.save();
+    ctx.translate(W - 150, 90);
+    ctx.rotate(-0.12);
+    const pulse = 0.6 + 0.4 * Math.abs(Math.sin(t * 2));
+    ctx.fillStyle = `rgba(200,30,40,${pulse})`;
+    ctx.fillRect(-90, -20, 180, 40);
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(-90, -20, 180, 40);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 20px 'Courier New', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("✖ FERMÉ", 0, 1);
+    ctx.restore();
+  }
+
+  // ========================================================================
+  //  BOUCLE
+  // ========================================================================
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    state.time += dt;
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // ========================================================================
+  //  SURVOL
+  // ========================================================================
+  function onMove(ev) {
+    const rect = canvas.getBoundingClientRect();
+    const mx = (ev.clientX - rect.left) * (canvas.width / rect.width);
+    const my = (ev.clientY - rect.top) * (canvas.height / rect.height);
+
+    let found = null;
+    // du plus proche (dessiné en dernier) au plus loin
+    for (let i = state.silhouettes.length - 1; i >= 0; i--) {
+      const s = state.silhouettes[i];
+      if (I.inPoly(mx, my, s.poly)) { found = s; break; }
+    }
+    state.hoveredId = found ? found.id : null;
+
+    if (found && state.step !== "result") {
+      showTooltip(found.item, ev.clientX, ev.clientY);
+      canvas.style.cursor = "pointer";
+    } else {
+      hideTooltip();
+      canvas.style.cursor = "default";
+    }
+  }
+
+  function showTooltip(item, cx, cy) {
+    const gr = GAR[item.garantie];
+    const covered = state.choices[item.garantie];
+    let statut = "";
+    if (state.step === "protect") {
+      statut = covered
+        ? `<div class="tt-statut ok">✓ Protégé — ${gr.nom}</div>`
+        : `<div class="tt-statut ko">✗ Non protégé — exposé au sinistre</div>`;
+    }
+    tooltip.innerHTML =
+      `<div class="tt-head" style="background:${gr.couleur}">` +
+      `<span class="tt-ico">${gr.icon}</span>${item.tip.titre}</div>` +
+      `<div class="tt-body">` +
+      `<div class="tt-risque">⚠ ${item.tip.risque}</div>` +
+      `<p>${item.tip.desc}</p>` +
+      `<div class="tt-gar">Garantie : <b>${item.tip.garantie}</b></div>` +
+      statut +
+      `</div>`;
+    tooltip.style.display = "block";
+    const pad = 16;
+    let x = cx + pad, y = cy + pad;
+    const tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
+    if (x + tw > window.innerWidth - 8) x = cx - tw - pad;
+    if (y + th > window.innerHeight - 8) y = cy - th - pad;
+    tooltip.style.left = Math.max(8, x) + "px";
+    tooltip.style.top = Math.max(8, y) + "px";
+  }
+  function hideTooltip() { tooltip.style.display = "none"; }
+
+  // ========================================================================
+  //  PARCOURS / UI
+  // ========================================================================
+  const STEPS = [
+    { id: "intro", label: "Métier" },
+    { id: "explore", label: "Découverte" },
+    { id: "protect", label: "Protection" },
+    { id: "result", label: "Résultat" },
+  ];
+
+  function renderStepper() {
+    stepperEl.innerHTML = "";
+    const activeIdx = STEPS.findIndex((s) => s.id === state.step);
+    STEPS.forEach((s, i) => {
+      const e = el("div", "step" + (i === activeIdx ? " active" : "") + (i < activeIdx ? " done" : ""));
+      e.innerHTML = `<span class="step-num">${i < activeIdx ? "✓" : i + 1}</span>` +
+        `<span class="step-lbl">${s.label}</span>`;
+      stepperEl.appendChild(e);
+      if (i < STEPS.length - 1) stepperEl.appendChild(el("div", "step-sep"));
+    });
+  }
+
+  function goto(step) {
+    state.step = step;
+    state.hoveredId = null;
+    hideTooltip();
+    introEl.style.display = step === "intro" ? "flex" : "none";
+    side.style.display = step === "intro" ? "none" : "block";
+    renderStepper();
+    renderPanel();
+  }
+
+  function premiumTotal() {
+    let total = 0;
+    GARANTIES.forEach((g) => {
+      if (state.choices[g.id]) {
+        const m = g.prix.match(/(\d+)/);
+        if (m) total += parseInt(m[1], 10);
+      }
+    });
+    return total;
+  }
+
+  function renderPanel() {
+    side.innerHTML = "";
+    if (state.step === "explore") renderExplorePanel();
+    else if (state.step === "protect") renderProtectPanel();
+    else if (state.step === "result") renderResultPanel();
+    else side.innerHTML = "";
+  }
+
+  function renderExplorePanel() {
+    side.appendChild(el("div", "panel-title", "🔍 Étape 1 — Découverte des risques"));
+    side.appendChild(el("p", "panel-lead",
+      "Survolez les points <b>?</b> colorés dans le restaurant pour découvrir " +
+      "chaque risque et la garantie d'assurance qui le couvre."));
+
+    const list = el("div", "risk-legend");
+    GARANTIES.filter((g) => g.id !== "pertes").forEach((g) => {
+      const row = el("div", "legend-row");
+      row.innerHTML =
+        `<span class="legend-dot" style="background:${g.couleur}"></span>` +
+        `<span class="legend-ico">${g.icon}</span>` +
+        `<span class="legend-name">${g.nom}</span>`;
+      list.appendChild(row);
+    });
+    side.appendChild(list);
+
+    const btn = el("button", "btn btn-primary", "Étape suivante : Protéger →");
+    btn.onclick = () => goto("protect");
+    side.appendChild(btn);
+  }
+
+  function renderProtectPanel() {
+    side.appendChild(el("div", "panel-title", "🛡️ Étape 2 — Vos protections"));
+    side.appendChild(el("p", "panel-lead",
+      "Pour chaque garantie, choisissez de protéger ou non votre établissement. " +
+      "Les éléments couverts passent en <span class='g-ok'>vert</span>, les autres en " +
+      "<span class='g-ko'>rouge</span>."));
+
+    const quick = el("div", "quick-row");
+    const allOn = el("button", "btn btn-ghost", "Tout protéger");
+    allOn.onclick = () => { GARANTIES.forEach((g) => (state.choices[g.id] = true)); renderProtectPanel(); };
+    const allOff = el("button", "btn btn-ghost", "Tout retirer");
+    allOff.onclick = () => { GARANTIES.forEach((g) => (state.choices[g.id] = false)); renderProtectPanel(); };
+    quick.appendChild(allOn); quick.appendChild(allOff);
+    side.appendChild(quick);
+
+    const list = el("div", "gar-list");
+    GARANTIES.forEach((g) => {
+      const on = state.choices[g.id];
+      const card = el("div", "gar-card" + (on ? " on" : ""));
+      card.innerHTML =
+        `<div class="gar-head">` +
+        `<span class="gar-ico" style="background:${g.couleur}">${g.icon}</span>` +
+        `<div class="gar-meta"><div class="gar-nom">${g.nom}</div>` +
+        `<div class="gar-prix">${g.prix}</div></div>` +
+        `</div>` +
+        `<p class="gar-desc">${g.desc}</p>` +
+        `<div class="toggle-row">` +
+        `<button class="tg tg-oui${on ? " sel" : ""}">OUI</button>` +
+        `<button class="tg tg-non${!on ? " sel" : ""}">NON</button>` +
+        `</div>`;
+      card.querySelector(".tg-oui").onclick = () => { state.choices[g.id] = true; renderProtectPanel(); };
+      card.querySelector(".tg-non").onclick = () => { state.choices[g.id] = false; renderProtectPanel(); };
+      list.appendChild(card);
+    });
+    side.appendChild(list);
+
+    const foot = el("div", "panel-foot");
+    foot.innerHTML = `<div class="premium">Prime estimée : <b>${premiumTotal()} €</b>/mois</div>`;
+    const btn = el("button", "btn btn-primary", "Voir le résultat →");
+    btn.onclick = () => { goto("result"); };
+    foot.appendChild(btn);
+    side.appendChild(foot);
+
+    const prev = el("button", "btn btn-link", "← Revenir à la découverte");
+    prev.onclick = () => goto("explore");
+    side.appendChild(prev);
+  }
+
+  function renderResultPanel() {
+    const protectedGar = GARANTIES.filter((g) => state.choices[g.id]);
+    const exposedGar = GARANTIES.filter((g) => !state.choices[g.id]);
+    const score = Math.round((protectedGar.length / GARANTIES.length) * 100);
+
+    side.appendChild(el("div", "panel-title", "📋 Étape 3 — Le verdict"));
+
+    const gauge = el("div", "score-wrap");
+    let scoreClass = score >= 80 ? "good" : score >= 40 ? "mid" : "bad";
+    gauge.innerHTML =
+      `<div class="score-ring ${scoreClass}"><span>${score}%</span></div>` +
+      `<div class="score-txt">${protectedGar.length}/${GARANTIES.length} garanties souscrites` +
+      `<br><small>Prime : ${premiumTotal()} €/mois</small></div>`;
+    side.appendChild(gauge);
+
+    if (exposedGar.length === 0) {
+      side.appendChild(el("div", "verdict verdict-ok",
+        "✅ Établissement entièrement protégé. En cas de pépin, vous êtes couvert : " +
+        "l'activité continue sereinement."));
+    } else {
+      side.appendChild(el("div", "verdict verdict-ko",
+        `⚠️ ${exposedGar.length} risque(s) non couvert(s). Regardez les sinistres se ` +
+        `déclencher dans le restaurant :`));
+    }
+
+    // sinistres
+    exposedGar.forEach((g) => {
+      const c = el("div", "sinistre-card");
+      c.style.borderColor = g.couleur;
+      c.innerHTML =
+        `<div class="sin-head"><span class="sin-ico">${g.icon}</span>` +
+        `<b>${g.sinistre.titre}</b></div>` +
+        `<p>${g.sinistre.recit}</p>` +
+        `<div class="sin-fix">→ Garantie manquante : <b>${g.nom}</b> (${g.prix})</div>`;
+      side.appendChild(c);
+    });
+
+    // garanties OK
+    if (protectedGar.length) {
+      const okBox = el("div", "ok-box");
+      okBox.innerHTML = "<div class='ok-title'>Bien couvert :</div>";
+      protectedGar.forEach((g) => {
+        okBox.appendChild(el("div", "ok-row", `<span>${g.icon}</span> ${g.nom} — sinistre évité`));
+      });
+      side.appendChild(okBox);
+    }
+
+    const foot = el("div", "panel-foot");
+    const back = el("button", "btn btn-primary", "← Ajuster mes garanties");
+    back.onclick = () => goto("protect");
+    foot.appendChild(back);
+    const restart = el("button", "btn btn-link", "↺ Recommencer");
+    restart.onclick = () => {
+      GARANTIES.forEach((g) => (state.choices[g.id] = false));
+      goto("intro");
+    };
+    foot.appendChild(restart);
+    side.appendChild(foot);
+  }
+
+  // ---- Intro / choix métier ----
+  function buildIntro() {
+    introEl.innerHTML = "";
+    const box = el("div", "intro-box");
+    box.appendChild(el("h1", "intro-title", "Visualisez les risques d'assurance de votre local"));
+    box.appendChild(el("p", "intro-sub", "Choisissez votre métier pour explorer votre établissement en 3D isométrique et découvrir les garanties adaptées."));
+    const cards = el("div", "metier-cards");
+
+    const metiers = [
+      { id: "restaurant", nom: "Restaurant", ico: "🍽️", dispo: true },
+      { id: "commerce", nom: "Commerce", ico: "🏪", dispo: false },
+      { id: "bureau", nom: "Bureau", ico: "🏢", dispo: false },
+      { id: "atelier", nom: "Atelier", ico: "🔧", dispo: false },
+    ];
+    metiers.forEach((m) => {
+      const c = el("button", "metier-card" + (m.dispo ? "" : " soon"));
+      c.innerHTML = `<div class="metier-ico">${m.ico}</div><div class="metier-nom">${m.nom}</div>` +
+        (m.dispo ? `<div class="metier-go">Explorer →</div>` : `<div class="metier-soon">Bientôt</div>`);
+      if (m.dispo) c.onclick = () => { state.metier = m.id; goto("explore"); };
+      cards.appendChild(c);
+    });
+    box.appendChild(cards);
+    introEl.appendChild(box);
+  }
+
+  // ========================================================================
+  //  INIT
+  // ========================================================================
+  function init() {
+    canvas = $("#stage");
+    canvas.width = W; canvas.height = H;
+    ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+
+    tooltip = $("#tooltip");
+    side = $("#side");
+    stepperEl = $("#stepper");
+    introEl = $("#intro");
+    stageWrap = $("#stage-wrap");
+
+    canvas.addEventListener("mousemove", onMove);
+    canvas.addEventListener("mouseleave", () => { state.hoveredId = null; hideTooltip(); });
+
+    buildIntro();
+    renderStepper();
+    goto("intro");
+    requestAnimationFrame(loop);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})(window);
+</script>
