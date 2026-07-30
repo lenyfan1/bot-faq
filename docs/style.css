@@ -1,0 +1,368 @@
+/* =========================================================================
+   RiskView — thème parchemin / or (esprit jeu de gestion fantasy)
+   Mono-univers assumé : ambiance chaude, bois, parchemin, écussons dorés.
+   ========================================================================= */
+:root {
+  --wood:      #241a12;
+  --bg:        #2b2015;
+  --bg2:       #3a2a1a;
+  --parch:     #f4e8cc;
+  --parch2:    #ecdcb6;
+  --parch3:    #e2cfa0;
+  --gold:      #d9a441;
+  --gold-lite: #f0c96b;
+  --gold-dark: #9c6f26;
+  --ink:       #3b2a15;
+  --ink-soft:  #7a6242;
+  --green:     #5f9138;
+  --green-d:   #47701f;
+  --red:       #b8433a;
+  --red-d:     #8f2f27;
+  --shadow:    0 6px 16px rgba(0,0,0,.45);
+  --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+  --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  color: var(--parch);
+  font-family: var(--sans);
+  background:
+    radial-gradient(1200px 700px at 60% -10%, #4a3620 0%, transparent 55%),
+    radial-gradient(900px 600px at 20% 120%, #3a2a18 0%, transparent 60%),
+    var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Barre supérieure ---------- */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px; flex-wrap: wrap;
+  padding: 14px 26px;
+  background: linear-gradient(180deg, #3a2a19, #251a10);
+  border-bottom: 3px solid var(--gold-dark);
+  box-shadow: 0 2px 0 #5a4127, 0 6px 18px rgba(0,0,0,.4);
+}
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.brand-name {
+  font-family: var(--serif); font-weight: 700; font-size: 26px;
+  letter-spacing: 2px; color: var(--gold-lite);
+  text-shadow: 0 2px 0 #4a3315, 0 0 18px rgba(217,164,65,.3);
+}
+.brand-name span { color: #fff2d6; }
+.brand-tag {
+  font-size: 11px; color: #cbb083; text-transform: uppercase;
+  letter-spacing: 2.5px;
+}
+
+/* ---------- Stepper : écussons dorés ---------- */
+.stepper { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.step { display: flex; align-items: center; gap: 9px; padding: 4px 14px 4px 4px; }
+.step-shield {
+  position: relative; width: 34px; height: 38px; flex: 0 0 auto;
+  display: grid; place-items: center;
+  color: #fff; font-family: var(--serif); font-weight: 700; font-size: 16px;
+  background:
+    linear-gradient(180deg, #8f7233, #5c451c);
+  clip-path: polygon(50% 0, 100% 14%, 100% 62%, 50% 100%, 0 62%, 0 14%);
+  border: 0; text-shadow: 0 1px 2px rgba(0,0,0,.6);
+}
+.step-shield::after {
+  content: ""; position: absolute; inset: 3px;
+  clip-path: polygon(50% 0, 100% 14%, 100% 62%, 50% 100%, 0 62%, 0 14%);
+  border: 1px solid rgba(255,240,200,.35); pointer-events: none;
+}
+.step-lbl {
+  font-family: var(--serif); font-size: 15px; letter-spacing: .5px;
+  color: #b49b72;
+}
+.step.active .step-shield { background: linear-gradient(180deg, var(--gold-lite), var(--gold-dark)); box-shadow: 0 0 0 2px #2b2015, 0 0 14px rgba(240,201,107,.6); }
+.step.active .step-lbl { color: var(--gold-lite); }
+.step.done .step-shield { background: linear-gradient(180deg, #7fb04e, var(--green-d)); }
+.step.done .step-lbl { color: #cfe0b0; }
+.step-sep { width: 22px; height: 3px; border-radius: 2px; background: #5a4127; }
+
+/* ---------- Layout ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 388px;
+  gap: 20px;
+  padding: 20px 26px 30px;
+  align-items: start;
+  max-width: 1560px; margin: 0 auto;
+}
+
+/* ---------- Scène ---------- */
+.stage-col { min-width: 0; }
+.stage {
+  position: relative;
+  aspect-ratio: 1400 / 933;
+  width: 100%;
+  border: 4px solid var(--gold-dark);
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 90% at 50% 20%, #4a3a26 0%, #2a1e12 75%);
+  box-shadow: var(--shadow), inset 0 0 60px rgba(0,0,0,.55);
+  overflow: hidden;
+}
+.scene-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain; user-select: none; -webkit-user-drag: none;
+  filter: drop-shadow(0 20px 30px rgba(0,0,0,.4));
+}
+
+/* couche interactive */
+.overlay { position: absolute; inset: 0; }
+
+.hotspot {
+  position: absolute; transform: translate(-50%, -50%);
+  cursor: pointer; z-index: 3;
+}
+.hotspot .medallion {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--serif); font-weight: 700; font-size: 18px; color: #fff;
+  border: 3px solid #fff3d6;
+  box-shadow: 0 3px 8px rgba(0,0,0,.5);
+  transition: transform .15s;
+  animation: bob 2.4s ease-in-out infinite;
+}
+.hotspot:hover .medallion { transform: scale(1.18); }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.hotspot .halo {
+  position: absolute; left: 50%; top: 50%; width: 54px; height: 54px;
+  transform: translate(-50%,-50%); border-radius: 50%;
+  border: 2px solid rgba(255,240,200,.55); opacity: 0;
+  transition: opacity .15s;
+}
+.hotspot:hover .halo { opacity: 1; }
+
+/* medaillons d'état (protection) */
+.medallion.risk   { background: radial-gradient(circle at 35% 30%, var(--gold-lite), var(--gold-dark)); }
+.medallion.ok     { background: radial-gradient(circle at 35% 30%, #86c057, var(--green-d)); border-color:#eafbe0; }
+.medallion.ko     { background: radial-gradient(circle at 35% 30%, #e5675c, var(--red-d)); border-color:#ffe4e0; animation: pulseko 1s ease-in-out infinite; }
+@keyframes pulseko { 0%,100%{ box-shadow:0 3px 8px rgba(0,0,0,.5);} 50%{ box-shadow:0 0 0 6px rgba(184,67,58,.25),0 3px 8px rgba(0,0,0,.5);} }
+
+/* sinistres (étape résultat) */
+.sinistre {
+  position: absolute; transform: translate(-50%, -50%);
+  z-index: 4; pointer-events: none;
+  opacity: 0; animation: sinShow .5s ease forwards;
+}
+.sinistre img { width: 100%; height: auto; display: block;
+  filter: drop-shadow(0 8px 14px rgba(0,0,0,.55)); }
+.sinistre.glow::after {
+  content:""; position:absolute; left:50%; top:40%; width:70%; height:70%;
+  transform:translate(-50%,-50%); border-radius:50%;
+  background: radial-gradient(circle, rgba(255,150,40,.4), transparent 65%);
+  animation: flicker .5s ease-in-out infinite alternate;
+}
+@keyframes flicker { from{opacity:.5;} to{opacity:1;} }
+@keyframes sinShow { from{opacity:0; transform:translate(-50%,-60%) scale(.9);} to{opacity:1; transform:translate(-50%,-50%) scale(1);} }
+
+/* bandeau FERMÉ */
+.ferme {
+  position: absolute; top: 8%; right: 4%; z-index: 6;
+  background: linear-gradient(180deg,#c0392b,#8f2015);
+  color:#fff; font-family:var(--serif); font-weight:700; font-size:22px;
+  letter-spacing:2px; padding:8px 22px; border:3px solid #ffdca8;
+  border-radius:6px; transform:rotate(-6deg);
+  box-shadow:0 8px 20px rgba(0,0,0,.5); animation: stamp .4s ease;
+}
+@keyframes stamp { from{transform:rotate(-6deg) scale(1.6); opacity:0;} to{transform:rotate(-6deg) scale(1); opacity:1;} }
+
+.stage-hint {
+  position: absolute; left: 14px; bottom: 12px; z-index: 5;
+  font-size: 11px; color: #e9d5a8;
+  background: rgba(30,20,10,.7); padding: 5px 12px; border-radius: 20px;
+  border: 1px solid var(--gold-dark); pointer-events: none;
+}
+
+/* ---------- Intro / choix métier ---------- */
+.intro {
+  position: absolute; inset: 0; z-index: 8;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(700px 500px at 50% 35%, rgba(50,36,20,.82), rgba(20,14,8,.96));
+  text-align: center; padding: 20px;
+}
+.intro-box { max-width: 760px; }
+.intro-title {
+  font-family: var(--serif); font-size: 34px; margin: 0 0 14px;
+  color: var(--gold-lite); text-shadow: 0 2px 0 #3a2712; text-wrap: balance;
+}
+.intro-sub { color: #dcc79c; margin: 0 auto 28px; max-width: 540px; line-height: 1.55; }
+.metier-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.metier-card {
+  background: linear-gradient(180deg, var(--parch), var(--parch2));
+  border: 3px solid var(--gold-dark); border-radius: 14px;
+  padding: 18px 10px 16px; cursor: pointer; color: var(--ink);
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(255,255,255,.4);
+  transition: transform .14s, box-shadow .14s; font: inherit;
+}
+.metier-card:hover { transform: translateY(-5px); box-shadow: 0 10px 24px rgba(0,0,0,.5), 0 0 0 2px var(--gold-lite); }
+.metier-ico { font-size: 42px; margin-bottom: 8px; }
+.metier-nom { font-family: var(--serif); font-weight: 700; font-size: 17px; }
+.metier-go { color: var(--green-d); font-size: 12px; margin-top: 8px; font-weight: 700; }
+.metier-soon { color: var(--ink-soft); font-size: 11px; margin-top: 8px; text-transform: uppercase; letter-spacing: 1px; }
+.metier-card.soon { opacity: .55; cursor: not-allowed; }
+.metier-card.soon:hover { transform: none; box-shadow: var(--shadow); }
+
+@media (max-width: 620px) {
+  .metier-cards { grid-template-columns: repeat(2, 1fr); }
+  .intro-title { font-size: 24px; }
+}
+
+/* ---------- Panneau latéral (parchemin) ---------- */
+.side {
+  background: linear-gradient(180deg, var(--parch), var(--parch2));
+  border: 4px solid var(--gold-dark);
+  border-radius: 16px;
+  padding: 20px;
+  color: var(--ink);
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(255,255,255,.5);
+  max-height: calc(100vh - 130px);
+  overflow-y: auto;
+}
+.panel-title {
+  font-family: var(--serif); font-weight: 700; font-size: 20px;
+  color: var(--gold-dark); margin-bottom: 6px;
+  border-bottom: 2px solid var(--parch3); padding-bottom: 8px;
+}
+.panel-lead { color: var(--ink-soft); font-size: 13.5px; line-height: 1.55; margin: 10px 0 16px; }
+.panel-lead b { color: var(--ink); }
+.g-ok { color: var(--green-d); font-weight: 700; }
+.g-ko { color: var(--red-d); font-weight: 700; }
+
+/* légende risques */
+.risk-legend { display: grid; gap: 8px; margin-bottom: 18px; }
+.legend-row {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,.45); border: 1px solid var(--parch3);
+  border-radius: 10px; padding: 8px 10px; font-size: 13px;
+}
+.legend-dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 6px currentColor; flex:0 0 auto; }
+.legend-ico { font-size: 16px; }
+.legend-name { font-weight: 600; }
+
+/* ---------- Boutons (esprit kit) ---------- */
+.btn {
+  display: block; width: 100%; text-align: center;
+  padding: 12px 16px; border-radius: 10px; cursor: pointer;
+  font-family: var(--serif); font-weight: 700; font-size: 15px; letter-spacing: .5px;
+  border: 2px solid; transition: transform .1s, filter .1s;
+}
+.btn:active { transform: translateY(2px); }
+.btn-primary {
+  background: linear-gradient(180deg, var(--gold-lite), var(--gold-dark));
+  color: #3a2708; border-color: #7a561c;
+  box-shadow: 0 4px 0 #6e4e1a; margin-top: 10px;
+  text-shadow: 0 1px 0 rgba(255,255,255,.4);
+}
+.btn-primary:hover { filter: brightness(1.06); }
+.btn-green { background: linear-gradient(180deg,#7fb04e,var(--green-d)); color:#eafbe0; border-color:#3c5f1a; box-shadow:0 4px 0 #33531a; }
+.btn-ghost {
+  background: rgba(255,255,255,.4); color: var(--ink); border-color: var(--parch3);
+  padding: 8px 10px; font-size: 13px;
+}
+.btn-ghost:hover { border-color: var(--gold-dark); }
+.btn-link {
+  background: none; color: var(--ink-soft); border: none; margin-top: 10px;
+  font-family: var(--sans); font-size: 12.5px; text-decoration: underline; padding: 6px;
+}
+.btn-link:hover { color: var(--ink); }
+.quick-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.quick-row .btn { margin: 0; }
+
+/* ---------- Cartes garanties ---------- */
+.gar-list { display: grid; gap: 12px; }
+.gar-card {
+  background: rgba(255,255,255,.5); border: 2px solid var(--parch3);
+  border-radius: 12px; padding: 12px; transition: border-color .12s, box-shadow .12s;
+}
+.gar-card.on { border-color: var(--green); box-shadow: 0 0 0 2px rgba(95,145,56,.2); }
+.gar-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.gar-ico {
+  width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center;
+  font-size: 19px; flex: 0 0 auto; color:#fff;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.3), 0 2px 4px rgba(0,0,0,.2);
+}
+.gar-nom { font-family: var(--serif); font-weight: 700; font-size: 15px; color: var(--ink); }
+.gar-prix { font-size: 11.5px; color: var(--gold-dark); font-weight: 700; }
+.gar-desc { font-size: 12px; color: var(--ink-soft); line-height: 1.45; margin: 0 0 10px; }
+.toggle-row { display: flex; gap: 8px; }
+.tg {
+  flex: 1; padding: 9px 0; border-radius: 8px; cursor: pointer;
+  font-family: var(--serif); font-weight: 700; font-size: 14px;
+  background: rgba(0,0,0,.05); color: var(--ink-soft); border: 2px solid var(--parch3);
+  transition: all .12s;
+}
+.tg-oui.sel { background: linear-gradient(180deg,#7fb04e,var(--green-d)); color: #fff; border-color: var(--green-d); }
+.tg-non.sel { background: linear-gradient(180deg,#d15b50,var(--red-d)); color: #fff; border-color: var(--red-d); }
+
+/* ---------- Pied de panneau ---------- */
+.panel-foot { margin-top: 16px; padding-top: 14px; border-top: 2px solid var(--parch3); }
+.premium { text-align: center; font-size: 14px; margin-bottom: 4px; color: var(--ink-soft); }
+.premium b { color: var(--gold-dark); font-size: 18px; font-family: var(--serif); }
+
+/* ---------- Résultat ---------- */
+.score-wrap { display: flex; align-items: center; gap: 16px; margin: 10px 0 16px; }
+.score-ring {
+  width: 88px; height: 88px; border-radius: 50%; flex: 0 0 auto;
+  display: grid; place-items: center; font-weight: 800; font-size: 24px;
+  font-family: var(--serif); border: 6px solid; background: rgba(255,255,255,.5);
+}
+.score-ring.good { border-color: var(--green); color: var(--green-d); }
+.score-ring.mid  { border-color: var(--gold); color: var(--gold-dark); }
+.score-ring.bad  { border-color: var(--red); color: var(--red-d); }
+.score-txt { font-size: 14px; font-weight: 600; color: var(--ink); }
+.score-txt small { color: var(--ink-soft); font-weight: 400; }
+
+.verdict { padding: 12px 14px; border-radius: 10px; font-size: 13px; line-height: 1.5; margin-bottom: 14px; }
+.verdict-ok { background: rgba(95,145,56,.15); border: 1px solid var(--green); color:#3c5320; }
+.verdict-ko { background: rgba(184,67,58,.14); border: 1px solid var(--red); color: var(--red-d); }
+
+.sinistre-card {
+  background: rgba(255,255,255,.5); border-left: 5px solid var(--red);
+  border-radius: 8px; padding: 12px; margin-bottom: 10px;
+}
+.sin-head { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 6px; font-family:var(--serif); color:var(--ink); }
+.sin-ico { font-size: 18px; }
+.sinistre-card p { margin: 0 0 8px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+.sin-fix { font-size: 12px; color: var(--red-d); font-weight: 600; }
+
+.ok-box { background: rgba(95,145,56,.1); border: 1px solid #7fa04e; border-radius: 10px; padding: 12px; margin-top: 6px; }
+.ok-title { font-family:var(--serif); font-weight: 700; margin-bottom: 8px; font-size: 14px; color:var(--green-d); }
+.ok-row { font-size: 13px; padding: 3px 0; color: #4a6a2a; }
+
+/* ---------- Tooltip ---------- */
+.tooltip {
+  position: fixed; z-index: 50; display: none;
+  width: 268px; pointer-events: none;
+  background: linear-gradient(180deg, var(--parch), var(--parch2));
+  border: 3px solid var(--gold-dark);
+  border-radius: 12px; overflow: hidden; color: var(--ink);
+  box-shadow: 0 12px 34px rgba(0,0,0,.55);
+}
+.tt-head {
+  padding: 10px 12px; font-family: var(--serif); font-weight: 700; color: #fff; font-size: 15px;
+  display: flex; align-items: center; gap: 8px;
+  text-shadow: 0 1px 2px rgba(0,0,0,.4);
+}
+.tt-ico { font-size: 17px; }
+.tt-body { padding: 11px 12px; }
+.tt-risque { color: var(--red-d); font-weight: 700; font-size: 12.5px; margin-bottom: 6px; }
+.tt-body p { margin: 0 0 8px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+.tt-gar { font-size: 12px; color: var(--ink); }
+.tt-gar b { color: var(--gold-dark); }
+.tt-statut { margin-top: 8px; padding: 6px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+.tt-statut.ok { background: rgba(95,145,56,.18); color: var(--green-d); }
+.tt-statut.ko { background: rgba(184,67,58,.16); color: var(--red-d); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1000px) {
+  .layout { grid-template-columns: 1fr; }
+  .side { max-height: none; }
+}
