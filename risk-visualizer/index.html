@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RiskView — Visualiseur de risques d'assurance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">▚</span>
+      <span class="brand-name">Risk<span>View</span></span>
+      <span class="brand-tag">assurance pro · vue isométrique</span>
+    </div>
+    <div id="stepper" class="stepper"></div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-col">
+      <div id="stage-wrap" class="stage-wrap">
+        <canvas id="stage" class="stage"></canvas>
+
+        <!-- Écran d'accueil / choix du métier -->
+        <div id="intro" class="intro"></div>
+
+        <div class="stage-hint">Astuce : passez la souris sur les objets du restaurant.</div>
+      </div>
+    </section>
+
+    <aside id="side" class="side"></aside>
+  </main>
+
+  <div id="tooltip" class="tooltip"></div>
+
+  <script src="js/iso.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
