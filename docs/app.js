@@ -1,84 +1,115 @@
 /* =========================================================================
    RiskView — app.js
-   Décor peint (scène isométrique) + couche interactive DOM :
-   survol -> infobulles, étape protection -> badges, étape résultat -> sinistres.
+   Décor réaliste (rendu isométrique) + repères d'annotation façon keynote.
+   Risques ancrés sur le contrat Multigarantie Activité Professionnelle (MAP)
+   de la Macif — Conditions générales, version 06/2023.
    ========================================================================= */
 (function () {
   "use strict";
 
-  /* --------- GARANTIES --------- */
-  const GARANTIES = [
-    { id: "rc_pro", nom: "Responsabilité Civile Pro", icon: "🤝", couleur: "#4f9dde", prix: "≈ 15 €/mois",
-      desc: "Couvre les dommages causés à un tiers : un client qui glisse, une intoxication, un serveur qui renverse un plat brûlant sur un convive.",
-      sinistre: { titre: "Un client se blesse en salle",
-        recit: "Un serveur glisse et renverse son plateau sur un client, qui chute et se blesse. Sans RC Pro, frais médicaux et indemnisation sont à votre charge — jusqu'à plusieurs dizaines de milliers d'euros." } },
-    { id: "incendie", nom: "Multirisque Incendie", icon: "🔥", couleur: "#e8623c", prix: "≈ 40 €/mois",
-      desc: "Couvre les départs de feu en cuisine : piano de cuisson, friteuse, graisse dans la hotte. Prend en charge le local, le matériel et les voisins.",
-      sinistre: { titre: "Départ de feu au piano de cuisson",
-        recit: "Une flambée de graisse embrase le piano et la hotte. Le feu ravage la cuisine. Sans garantie incendie, la remise en état et le matériel perdu ne sont pas indemnisés." } },
-    { id: "elec", nom: "Dégâts électriques & Bris de machine", icon: "⚡", couleur: "#f0b429", prix: "≈ 22 €/mois",
-      desc: "Couvre les courts-circuits et la panne des machines vitales (frigo, chambre froide) ainsi que la perte de la marchandise réfrigérée.",
-      sinistre: { titre: "Court-circuit et frigo hors service",
-        recit: "Une surtension fait exploser le compresseur du frigo. Toute la marchandise réfrigérée est perdue. Sans garantie, réparation et stock perdu restent à votre charge." } },
-    { id: "eaux", nom: "Dégât des eaux", icon: "💧", couleur: "#33b5c9", prix: "≈ 12 €/mois",
-      desc: "Couvre les fuites de plomberie et de la plonge. Prend en charge le séchage, les réparations et les dommages aux locaux voisins.",
-      sinistre: { titre: "Fuite à la plonge",
-        recit: "Un raccord cède sous l'évier : la cuisine est inondée et l'eau s'infiltre chez le voisin du dessous. Sans garantie, dégâts et recours du voisin sont pour vous." } },
-    { id: "vol", nom: "Vol & Vandalisme", icon: "🔒", couleur: "#9b6dd6", prix: "≈ 18 €/mois",
-      desc: "Couvre le cambriolage, l'effraction, le bris de vitrine et le vol de la caisse ou du stock en réserve.",
-      sinistre: { titre: "Cambriolage de la caisse",
-        recit: "De nuit, un individu force l'entrée et vide la caisse du comptoir, emportant aussi du stock. Sans garantie vol, ni le vol ni les dégâts d'effraction ne sont remboursés." } },
-    { id: "pertes", nom: "Perte d'exploitation", icon: "📉", couleur: "#e0568b", prix: "≈ 25 €/mois",
-      desc: "Compense la perte de chiffre d'affaires quand un sinistre force la fermeture : loyer, salaires et charges fixes le temps de rouvrir.",
-      sinistre: { titre: "Fermeture forcée du restaurant",
-        recit: "Après un sinistre, le restaurant doit fermer plusieurs semaines. Sans perte d'exploitation, loyer et salaires continuent de courir à vide, sans le moindre revenu." } },
-  ];
-  const GAR = {};
-  GARANTIES.forEach((g) => (GAR[g.id] = g));
-
-  /* --------- POINTS DE RISQUE (position en % de la scène) --------- */
-  const HOTSPOTS = [
-    { id: "four", gar: "incendie", x: 40, y: 30,
-      tip: { titre: "Piano de cuisson & Four", risque: "Risque d'incendie",
-        desc: "Flammes nues, gaz, graisses : première cause d'incendie en restauration.", garantie: "Multirisque Incendie" } },
-    { id: "friteuse", gar: "incendie", x: 46, y: 25,
-      tip: { titre: "Friteuse", risque: "Risque d'incendie / brûlure",
-        desc: "Bains d'huile à 180 °C : une surchauffe enflamme la hotte en quelques secondes.", garantie: "Multirisque Incendie" } },
-    { id: "evier", gar: "eaux", x: 53, y: 34,
-      tip: { titre: "Plonge & Plomberie", risque: "Risque de dégât des eaux",
-        desc: "Raccords sous pression en continu : une fuite peut inonder et toucher les voisins.", garantie: "Dégât des eaux" } },
-    { id: "frigo", gar: "elec", x: 26, y: 32,
-      tip: { titre: "Frigo / Chambre froide", risque: "Bris de machine",
-        desc: "Une panne électrique = toute la marchandise réfrigérée perdue en quelques heures.", garantie: "Dégâts électriques & Bris de machine" } },
-    { id: "stock", gar: "vol", x: 69, y: 28,
-      tip: { titre: "Réserve & Stock", risque: "Risque de vol",
-        desc: "Denrées, alcools, matériel : cible d'un cambriolage par effraction.", garantie: "Vol & Vandalisme" } },
-    { id: "congel", gar: "elec", x: 77, y: 41,
-      tip: { titre: "Congélateur / Chambre froide", risque: "Bris de machine",
-        desc: "Équipement vital : une panne détruit tout le stock congelé.", garantie: "Dégâts électriques & Bris de machine" } },
-    { id: "tables", gar: "rc_pro", x: 23, y: 55,
-      tip: { titre: "Salle & Clients", risque: "Responsabilité civile",
-        desc: "Chute, brûlure, intoxication : vous êtes responsable des dommages causés aux clients.", garantie: "RC Professionnelle" } },
-    { id: "bar", gar: "vol", x: 62, y: 64,
-      tip: { titre: "Comptoir & Caisse", risque: "Risque de vol de caisse",
-        desc: "Espèces et TPE au comptoir : point sensible en cas d'effraction.", garantie: "Vol & Vandalisme" } },
-    { id: "fenetre", gar: "vol", x: 15, y: 36,
-      tip: { titre: "Vitrine & Devanture", risque: "Bris de glace",
-        desc: "Vitrage exposé à la rue : vandalisme, effraction, bris accidentel.", garantie: "Vol & Vandalisme (Bris de glace)" } },
-  ];
-
-  /* --------- SINISTRES (image + position + taille en % de largeur) --------- */
-  const SINISTRES = {
-    incendie: { img: "assets/sinistre-incendie.png", x: 41, y: 24, w: 20, glow: true },
-    elec:     { img: "assets/sinistre-elec.png",     x: 26, y: 26, w: 15, glow: true },
-    eaux:     { img: "assets/sinistre-eaux.png",     x: 53, y: 31, w: 18 },
-    vol:      { img: "assets/sinistre-vol.png",      x: 61, y: 60, w: 21 },
-    rc_pro:   { img: "assets/sinistre-rc_pro.png",   x: 26, y: 53, w: 16 },
+  /* ---------------------------------------------------------------------
+     GARANTIES — intitulés et articles issus des CG de la MAP Macif.
+     desc : reformulation pédagogique de la garantie.
+     --------------------------------------------------------------------- */
+  const GARANTIES = {
+    incendie: { art: "Art. 1", nom: "Incendie, explosion, foudre, fumées", court: "Incendie",
+      icon: "🔥", couleur: "#e8552b", prix: 35,
+      desc: "Dommages causés par un incendie, une explosion, la chute de la foudre ou les fumées : local, agencements, matériel et marchandises." },
+    elec: { art: "Art. 2", nom: "Action de l'électricité", court: "Électricité",
+      icon: "⚡", couleur: "#e8a317", prix: 12,
+      desc: "Dommages d'origine électrique aux installations et appareils : surtension, court-circuit, échauffement." },
+    eaux: { art: "Art. 6", nom: "Dégât des eaux", court: "Dégât des eaux",
+      icon: "💧", couleur: "#2fa8e0", prix: 10,
+      desc: "Dommages causés par les fuites, ruptures et débordements de conduites, ainsi que par les infiltrations." },
+    glace: { art: "Art. 7", nom: "Bris des glaces et des enseignes", court: "Bris de glace",
+      icon: "🪟", couleur: "#17a2b8", prix: 8,
+      desc: "Bris des vitrines, glaces, vitrages et enseignes de l'établissement." },
+    vol: { art: "Art. 9", nom: "Vol et actes de vandalisme", court: "Vol",
+      icon: "🔒", couleur: "#8e7cc3", prix: 18,
+      desc: "Vol et détériorations par vandalisme des biens et marchandises à la suite d'une effraction." },
+    froid: { art: "Option", nom: "Marchandises sous température régulée", court: "Chaîne du froid",
+      icon: "❄️", couleur: "#4e7ce0", prix: 15,
+      desc: "Pertes de denrées en chambre froide ou enceinte réfrigérée à la suite d'une panne ou d'une rupture de la chaîne du froid." },
+    rc_expl: { art: "Art. 12", nom: "Responsabilité civile exploitation", court: "RC exploitation",
+      icon: "🤝", couleur: "#e0567f", prix: 20,
+      desc: "Dommages corporels, matériels et immatériels causés aux tiers du fait de l'exploitation (ex. un client blessé dans le local)." },
+    pertes: { art: "Art. 18", nom: "Pertes d'exploitation", court: "Pertes d'exploitation",
+      icon: "📉", couleur: "#c0568b", prix: 25,
+      desc: "Compense la baisse de chiffre d'affaires et les frais fixes (loyer, salaires) pendant l'interruption d'activité après un sinistre garanti." },
   };
 
+  /* ---------------------------------------------------------------------
+     MÉTIERS — scène + points de risque positionnés (en % de la scène).
+     x:null => pas de repère sur la scène (garantie globale).
+     --------------------------------------------------------------------- */
+  const METIERS = {
+    restaurant: {
+      nom: "Restaurant", hero: "assets/hero-resto.png",
+      spots: [
+        { gar: "incendie", label: "Piano de cuisson", x: 60, y: 31, img: "assets/resto/sinistre-incendie.png",
+          risque: "Risque d'incendie", elem: "Flammes nues, gaz et graisses : première cause d'incendie en restauration.",
+          titre: "Départ de feu au piano de cuisson",
+          recit: "Une flambée de graisse embrase la plaque et la hotte ; le chef tente de maîtriser le feu à l'extincteur. Sans la garantie Incendie (Art. 1), la remise en état de la cuisine et le matériel détruit restent à votre charge." },
+        { gar: "elec", label: "Appareils électriques", x: 67, y: 27, img: "assets/resto/sinistre-elec.png",
+          risque: "Risque électrique", elem: "Four, piano, froid : forte charge électrique, surtensions et courts-circuits fréquents.",
+          titre: "Surchauffe d'un appareil de cuisson",
+          recit: "Un court-circuit sur la ligne de cuisson dégage de la fumée et endommage les équipements. Sans la garantie Action de l'électricité (Art. 2), les dommages aux appareils ne sont pas indemnisés." },
+        { gar: "eaux", label: "Plonge", x: 43, y: 26, img: "assets/resto/sinistre-eaux.png",
+          risque: "Risque de dégât des eaux", elem: "Raccords sous pression en continu : une fuite peut inonder et toucher les voisins.",
+          titre: "Fuite à la plonge",
+          recit: "Un raccord cède sous l'évier : la cuisine est inondée et l'eau s'infiltre chez le voisin du dessous. Sans la garantie Dégât des eaux (Art. 6), les dégâts et le recours du voisin sont pour vous." },
+        { gar: "froid", label: "Chambre froide", x: 83, y: 43, img: "assets/resto/sinistre-froid.png",
+          risque: "Rupture de la chaîne du froid", elem: "Une panne = toute la marchandise réfrigérée perdue en quelques heures.",
+          titre: "Rupture de la chaîne du froid",
+          recit: "La chambre froide tombe en panne pendant la nuit ; toute la marchandise est perdue. Sans la garantie Marchandises sous température régulée, le stock jeté n'est pas remboursé." },
+        { gar: "vol", label: "Caisse", x: 50, y: 52, img: "assets/resto/sinistre-vol.png",
+          risque: "Risque de vol", elem: "Espèces et TPE au comptoir : point sensible en cas d'effraction.",
+          titre: "Cambriolage de la caisse",
+          recit: "De nuit, la caisse est forcée et vidée. Sans la garantie Vol et vandalisme (Art. 9), ni le vol ni les dégâts d'effraction ne sont remboursés." },
+        { gar: "rc_expl", label: "Salle & terrasse", x: 38, y: 66, img: "assets/resto/sinistre-rc.png",
+          risque: "Responsabilité civile", elem: "Chute, brûlure, intoxication : vous êtes responsable des dommages causés aux clients.",
+          titre: "Un client chute en salle",
+          recit: "Un client glisse et se blesse en salle. Sans la Responsabilité civile exploitation (Art. 12), les frais médicaux et l'indemnisation du tiers sont à votre charge." },
+        { gar: "pertes", label: null, x: null, img: "assets/resto/sinistre-pertes.png",
+          titre: "Fermeture forcée du restaurant",
+          recit: "Après un sinistre, l'établissement doit fermer plusieurs semaines. Sans la garantie Pertes d'exploitation (Art. 18), le loyer et les salaires continuent de courir à vide." },
+      ],
+    },
+    boucherie: {
+      nom: "Boucherie", hero: "assets/hero-bouch.png",
+      spots: [
+        { gar: "elec", label: "Trancheuse", x: 15, y: 44, img: "assets/bouch/sinistre-elec.png",
+          risque: "Risque électrique", elem: "Trancheuses et machines : courts-circuits et échauffements fréquents.",
+          titre: "Étincelles à la trancheuse",
+          recit: "La trancheuse fait un court-circuit et projette des étincelles. Sans la garantie Action de l'électricité (Art. 2), la réparation du matériel n'est pas prise en charge." },
+        { gar: "glace", label: "Vitrine réfrigérée", x: 28, y: 60, img: "assets/bouch/sinistre-glace.png",
+          risque: "Bris de glace", elem: "Vitrage exposé de la vitrine : vandalisme, choc, bris accidentel.",
+          titre: "Bris de la vitrine réfrigérée",
+          recit: "La vitre de la vitrine réfrigérée éclate. Sans la garantie Bris des glaces et enseignes (Art. 7), le remplacement du vitrage n'est pas indemnisé." },
+        { gar: "vol", label: "Caisse", x: 43, y: 64, img: "assets/bouch/sinistre-vol.png",
+          risque: "Risque de vol", elem: "Devanture sur rue et caisse : cible d'un cambriolage par effraction.",
+          titre: "Cambriolage de la caisse",
+          recit: "La devanture est forcée de nuit et la caisse vidée. Sans la garantie Vol et vandalisme (Art. 9), le préjudice reste à votre charge." },
+        { gar: "froid", label: "Chambre froide", x: 57, y: 24, img: "assets/bouch/sinistre-froid.png",
+          risque: "Rupture de la chaîne du froid", elem: "Carcasses et pièces : une panne détruit tout le stock réfrigéré.",
+          titre: "Panne de la chambre froide",
+          recit: "La chambre froide s'arrête et les carcasses se perdent. Sans la garantie Marchandises sous température régulée, la perte n'est pas remboursée." },
+        { gar: "incendie", label: "Zone technique", x: 62, y: 42, img: "assets/bouch/sinistre-incendie.png",
+          risque: "Risque d'incendie", elem: "Installations électriques et réserve : départ de feu possible.",
+          titre: "Départ de feu en zone technique",
+          recit: "Un feu se déclare près des installations. Sans la garantie Incendie (Art. 1), les dommages au local et au matériel ne sont pas couverts." },
+        { gar: "rc_expl", label: "Espace de vente", x: 34, y: 75, img: "assets/bouch/sinistre-rc.png",
+          risque: "Responsabilité civile", elem: "Sol de vente et file d'attente : risque de chute d'un client.",
+          titre: "Un client glisse dans l'espace de vente",
+          recit: "Un client glisse sur le sol mouillé et se blesse. Sans la Responsabilité civile exploitation (Art. 12), l'indemnisation du tiers est à votre charge." },
+      ],
+    },
+  };
+
+  const MACIF_CG_URL = "https://www.macif.fr/files/live/sites/maciffr/files/conditions_generales_professionnel_entreprise/CG-ACTP-MAP-06-23.pdf";
+
   /* --------- ÉTAT --------- */
-  const state = { step: "intro", metier: null, choices: {}, };
-  GARANTIES.forEach((g) => (state.choices[g.id] = false));
+  const state = { step: "intro", metierId: null, choices: {} };
 
   const STEPS = [
     { id: "intro", label: "Métier" },
@@ -87,15 +118,18 @@
     { id: "result", label: "Résultat" },
   ];
 
-  /* --------- DOM helpers --------- */
+  /* --------- DOM --------- */
   const $ = (s) => document.querySelector(s);
-  function el(tag, cls, html) {
-    const e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (html != null) e.innerHTML = html;
-    return e;
+  function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  let heroImg, markersEl, galleryEl, badgeEl, side, stepperEl, introEl, pop;
+
+  function metier() { return METIERS[state.metierId]; }
+  // liste des garanties présentes dans le métier (ordre GARANTIES)
+  function gvarsOfMetier() {
+    const set = new Set(metier().spots.map((s) => s.gar));
+    return Object.keys(GARANTIES).filter((id) => set.has(id));
   }
-  let overlay, side, stepperEl, introEl, tooltip;
+  function spotByGar(id) { return metier().spots.find((s) => s.gar === id); }
 
   /* ====================================================================
      STEPPER
@@ -105,115 +139,107 @@
     const idx = STEPS.findIndex((s) => s.id === state.step);
     STEPS.forEach((s, i) => {
       const cls = "step" + (i === idx ? " active" : "") + (i < idx ? " done" : "");
-      const e = el("div", cls,
-        `<span class="step-shield">${i < idx ? "✓" : i + 1}</span>` +
-        `<span class="step-lbl">${s.label}</span>`);
-      stepperEl.appendChild(e);
+      stepperEl.appendChild(el("div", cls,
+        `<span class="step-num">${i < idx ? "✓" : i + 1}</span><span class="step-lbl">${s.label}</span>`));
       if (i < STEPS.length - 1) stepperEl.appendChild(el("div", "step-sep"));
     });
   }
 
   /* ====================================================================
-     COUCHE OVERLAY (hotspots / badges / sinistres)
+     MARQUEURS (étapes 1 & 2)
      ==================================================================== */
-  function renderOverlay() {
-    overlay.innerHTML = "";
-    const ferme = overlay.querySelector(".ferme");
-    if (ferme) ferme.remove();
-
-    if (state.step === "explore" || state.step === "protect") {
-      HOTSPOTS.forEach((h) => {
-        const gr = GAR[h.gar];
-        const spot = el("div", "hotspot");
-        spot.style.left = h.x + "%";
-        spot.style.top = h.y + "%";
-        let cls = "risk", label = "?";
-        if (state.step === "protect") {
-          if (state.choices[h.gar]) { cls = "ok"; label = "✓"; }
-          else { cls = "ko"; label = "✗"; }
-        }
-        const med = el("div", "medallion " + cls, label);
-        if (state.step === "explore") med.style.background =
-          `radial-gradient(circle at 35% 30%, ${lighten(gr.couleur)}, ${gr.couleur})`;
-        spot.appendChild(el("div", "halo"));
-        spot.appendChild(med);
-        spot.addEventListener("mouseenter", (e) => showTooltip(h, e));
-        spot.addEventListener("mousemove", (e) => moveTooltip(e));
-        spot.addEventListener("mouseleave", hideTooltip);
-        overlay.appendChild(spot);
-      });
-    }
-
-    if (state.step === "result") {
-      GARANTIES.forEach((g) => {
-        if (state.choices[g.id]) return;        // couvert -> pas de sinistre
-        const s = SINISTRES[g.id];
-        if (!s) return;
-        const d = el("div", "sinistre" + (s.glow ? " glow" : ""));
-        d.style.left = s.x + "%";
-        d.style.top = s.y + "%";
-        d.style.width = s.w + "%";
-        d.appendChild(el("img")).src = s.img;
-        overlay.appendChild(d);
-      });
-      // bandeau FERMÉ si perte d'exploitation non couverte ET un sinistre a eu lieu
-      const anySinistre = GARANTIES.some((x) => x.id !== "pertes" && !state.choices[x.id]);
-      if (!state.choices.pertes && anySinistre) {
-        overlay.appendChild(el("div", "ferme", "✖ FERMÉ"));
+  function renderMarkers() {
+    markersEl.innerHTML = "";
+    if (state.step !== "explore" && state.step !== "protect") return;
+    metier().spots.forEach((sp) => {
+      if (sp.x == null) return;
+      const g = GARANTIES[sp.gar];
+      let cls = "marker", inner;
+      if (state.step === "protect") {
+        const on = state.choices[sp.gar];
+        cls += on ? " ok" : " ko";
+        inner = `<span class="d"></span>${sp.label}<span class="stat">${on ? "✓" : "✗"}</span>`;
+      } else {
+        inner = `<span class="d" style="color:${g.couleur};background:${g.couleur}"></span>${sp.label}`;
       }
-    }
-  }
-
-  function lighten(hex) {
-    const n = parseInt(hex.slice(1), 16);
-    let r = Math.min(255, ((n >> 16) & 255) + 60);
-    let g = Math.min(255, ((n >> 8) & 255) + 60);
-    let b = Math.min(255, (n & 255) + 60);
-    return `rgb(${r},${g},${b})`;
+      const m = el("div", cls, inner);
+      m.style.left = sp.x + "%"; m.style.top = sp.y + "%";
+      m.addEventListener("mouseenter", (e) => showPop(sp, e));
+      m.addEventListener("mousemove", movePop);
+      m.addEventListener("mouseleave", hidePop);
+      markersEl.appendChild(m);
+    });
   }
 
   /* ====================================================================
-     TOOLTIP
+     GALERIE SINISTRES (étape 3)
      ==================================================================== */
-  function showTooltip(h, ev) {
-    const gr = GAR[h.gar];
-    let statut = "";
-    if (state.step === "protect") {
-      statut = state.choices[h.gar]
-        ? `<div class="tt-statut ok">✓ Protégé — ${gr.nom}</div>`
-        : `<div class="tt-statut ko">✗ Non protégé — exposé au sinistre</div>`;
+  function renderGallery() {
+    galleryEl.innerHTML = "";
+    badgeEl.className = "stage-badge";
+    if (state.step !== "result") return;
+
+    const exposed = gvarsOfMetier().filter((id) => !state.choices[id]);
+    const vignettes = exposed.map(spotByGar).filter((s) => s && s.img);
+
+    if (vignettes.length === 0) {
+      badgeEl.className = "stage-badge show";
+      badgeEl.innerHTML = `<div class="badge-pill ok"><span class="ic">✓</span>Établissement protégé</div>`;
+      return;
     }
-    tooltip.innerHTML =
-      `<div class="tt-head" style="background:${gr.couleur}">` +
-      `<span class="tt-ico">${gr.icon}</span>${h.tip.titre}</div>` +
-      `<div class="tt-body">` +
-      `<div class="tt-risque">⚠ ${h.tip.risque}</div>` +
-      `<p>${h.tip.desc}</p>` +
-      `<div class="tt-gar">Garantie : <b>${h.tip.garantie}</b></div>` +
-      statut + `</div>`;
-    tooltip.style.display = "block";
-    moveTooltip(ev);
+    const n = vignettes.length;
+    const cols = n <= 1 ? 1 : n <= 4 ? 2 : 3;
+    galleryEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    vignettes.forEach((sp, i) => {
+      const g = GARANTIES[sp.gar];
+      const v = el("div", "vignette");
+      v.style.animationDelay = (i * 60) + "ms";
+      v.innerHTML =
+        `<img src="${sp.img}" alt="${sp.titre}" />` +
+        `<div class="cap">${sp.titre}<span class="chip">${g.art}</span></div>`;
+      galleryEl.appendChild(v);
+    });
   }
-  function moveTooltip(ev) {
-    const pad = 16;
-    let x = ev.clientX + pad, y = ev.clientY + pad;
-    const tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
-    if (x + tw > window.innerWidth - 8) x = ev.clientX - tw - pad;
-    if (y + th > window.innerHeight - 8) y = ev.clientY - th - pad;
-    tooltip.style.left = Math.max(8, x) + "px";
-    tooltip.style.top = Math.max(8, y) + "px";
-  }
-  function hideTooltip() { tooltip.style.display = "none"; }
 
   /* ====================================================================
-     PANNEAU LATÉRAL
+     POPOVER
+     ==================================================================== */
+  function showPop(sp, ev) {
+    const g = GARANTIES[sp.gar];
+    let stat = "";
+    if (state.step === "protect") {
+      stat = state.choices[sp.gar]
+        ? `<div class="pop-stat ok">Protégé — ${g.nom}</div>`
+        : `<div class="pop-stat ko">Non protégé — exposé au sinistre</div>`;
+    }
+    pop.innerHTML =
+      `<div class="pop-head"><span class="pop-ico" style="background:${g.couleur}">${g.icon}</span>` +
+      `<div class="pop-h-txt"><div class="pop-title">${sp.label}</div><div class="pop-art">${g.nom} · ${g.art}</div></div></div>` +
+      `<div class="pop-body"><div class="pop-risk">${sp.risque}</div><p>${sp.elem}</p>` +
+      `<div class="pop-gar">Garantie Macif : <b>${g.nom}</b></div>${stat}</div>`;
+    pop.style.display = "block";
+    movePop(ev);
+  }
+  function movePop(ev) {
+    const pad = 16; let x = ev.clientX + pad, y = ev.clientY + pad;
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    if (x + w > innerWidth - 8) x = ev.clientX - w - pad;
+    if (y + h > innerHeight - 8) y = ev.clientY - h - pad;
+    pop.style.left = Math.max(8, x) + "px"; pop.style.top = Math.max(8, y) + "px";
+  }
+  function hidePop() { pop.style.display = "none"; }
+
+  /* ====================================================================
+     PANNEAU
      ==================================================================== */
   function premiumTotal() {
-    let t = 0;
-    GARANTIES.forEach((g) => {
-      if (state.choices[g.id]) { const m = g.prix.match(/(\d+)/); if (m) t += +m[1]; }
-    });
-    return t;
+    return gvarsOfMetier().reduce((t, id) => t + (state.choices[id] ? GARANTIES[id].prix : 0), 0);
+  }
+  function macifNote() {
+    return el("div", "macif-note",
+      `Risques et garanties d'après le contrat <b>Multigarantie Activité Professionnelle</b> ` +
+      `de la Macif (<a href="${MACIF_CG_URL}" target="_blank" rel="noopener">CG, version 06/2023</a>). ` +
+      `Démonstration pédagogique — les montants sont indicatifs.`);
   }
 
   function renderPanel() {
@@ -224,101 +250,107 @@
   }
 
   function panelExplore() {
-    side.appendChild(el("div", "panel-title", "Étape 1 — Découverte des risques"));
+    side.appendChild(el("div", "panel-eyebrow", "Étape 1 sur 3"));
+    side.appendChild(el("div", "panel-title", "Les risques de votre local"));
     side.appendChild(el("p", "panel-lead",
-      "Survolez les médaillons <b>?</b> sur le restaurant pour découvrir chaque " +
-      "risque et la garantie d'assurance qui le couvre."));
-    const list = el("div", "risk-legend");
-    GARANTIES.filter((g) => g.id !== "pertes").forEach((g) => {
+      "Survolez les repères sur la scène pour découvrir chaque risque et la " +
+      "garantie du contrat Macif qui le couvre."));
+    const list = el("div", "legend");
+    gvarsOfMetier().forEach((id) => {
+      const g = GARANTIES[id];
       list.appendChild(el("div", "legend-row",
-        `<span class="legend-dot" style="color:${g.couleur};background:${g.couleur}"></span>` +
-        `<span class="legend-ico">${g.icon}</span>` +
-        `<span class="legend-name">${g.nom}</span>`));
+        `<span class="legend-dot" style="background:${g.couleur}"></span>` +
+        `<span class="legend-name">${g.court}</span><span class="legend-art">${g.art}</span>`));
     });
     side.appendChild(list);
-    const btn = el("button", "btn btn-primary", "Étape suivante : Protéger →");
+    const btn = el("button", "btn btn-primary", "Choisir mes protections →");
     btn.onclick = () => goto("protect");
     side.appendChild(btn);
+    side.appendChild(macifNote());
   }
 
   function panelProtect() {
-    side.appendChild(el("div", "panel-title", "Étape 2 — Vos protections"));
+    side.appendChild(el("div", "panel-eyebrow", "Étape 2 sur 3"));
+    side.appendChild(el("div", "panel-title", "Vos protections"));
     side.appendChild(el("p", "panel-lead",
-      "Pour chaque garantie, protégez ou non l'établissement. Les éléments couverts " +
-      "passent en <span class='g-ok'>vert</span>, les autres en <span class='g-ko'>rouge</span>."));
+      "Activez ou non chaque garantie. Les éléments couverts passent au vert sur la scène, les autres au rouge."));
 
     const quick = el("div", "quick-row");
-    const on = el("button", "btn btn-ghost", "Tout protéger");
-    on.onclick = () => { GARANTIES.forEach((g) => (state.choices[g.id] = true)); panelProtect(); renderOverlay(); };
-    const off = el("button", "btn btn-ghost", "Tout retirer");
-    off.onclick = () => { GARANTIES.forEach((g) => (state.choices[g.id] = false)); panelProtect(); renderOverlay(); };
+    const on = el("button", "btn btn-ghost", "Tout activer");
+    on.onclick = () => { gvarsOfMetier().forEach((id) => (state.choices[id] = true)); panelProtect(); renderMarkers(); };
+    const off = el("button", "btn btn-ghost", "Tout désactiver");
+    off.onclick = () => { gvarsOfMetier().forEach((id) => (state.choices[id] = false)); panelProtect(); renderMarkers(); };
     quick.append(on, off);
     side.appendChild(quick);
 
     const list = el("div", "gar-list");
-    GARANTIES.forEach((g) => {
-      const sel = state.choices[g.id];
+    gvarsOfMetier().forEach((id) => {
+      const g = GARANTIES[id]; const sel = state.choices[id];
       const card = el("div", "gar-card" + (sel ? " on" : ""));
       card.innerHTML =
-        `<div class="gar-head">` +
         `<span class="gar-ico" style="background:${g.couleur}">${g.icon}</span>` +
-        `<div><div class="gar-nom">${g.nom}</div><div class="gar-prix">${g.prix}</div></div></div>` +
-        `<p class="gar-desc">${g.desc}</p>` +
-        `<div class="toggle-row">` +
-        `<button class="tg tg-oui${sel ? " sel" : ""}">OUI</button>` +
-        `<button class="tg tg-non${!sel ? " sel" : ""}">NON</button></div>`;
-      card.querySelector(".tg-oui").onclick = () => { state.choices[g.id] = true; panelProtect(); renderOverlay(); };
-      card.querySelector(".tg-non").onclick = () => { state.choices[g.id] = false; panelProtect(); renderOverlay(); };
+        `<div class="gar-meta"><div class="gar-nom">${g.nom}</div>` +
+        `<div class="gar-sub">${g.art} · <b>${g.prix} €/mois</b></div></div>` +
+        `<span class="switch${sel ? " on" : ""}" role="switch" aria-checked="${sel}"></span>` +
+        `<p class="gar-desc">${g.desc}</p>`;
+      card.querySelector(".switch").onclick = () => { state.choices[id] = !state.choices[id]; panelProtect(); renderMarkers(); };
       list.appendChild(card);
     });
     side.appendChild(list);
 
     const foot = el("div", "panel-foot");
-    foot.appendChild(el("div", "premium", `Prime estimée : <b>${premiumTotal()} €</b>/mois`));
+    foot.appendChild(el("div", "premium", `<span>Prime estimée</span><b>${premiumTotal()} €<span style="font-size:13px;font-weight:400;color:var(--ink3)"> /mois</span></b>`));
     const btn = el("button", "btn btn-primary", "Voir le résultat →");
     btn.onclick = () => goto("result");
     foot.appendChild(btn);
-    side.appendChild(foot);
-
     const prev = el("button", "btn btn-link", "← Revenir à la découverte");
     prev.onclick = () => goto("explore");
-    side.appendChild(prev);
+    foot.appendChild(prev);
+    side.appendChild(foot);
   }
 
   function panelResult() {
-    const prot = GARANTIES.filter((g) => state.choices[g.id]);
-    const expo = GARANTIES.filter((g) => !state.choices[g.id]);
-    const score = Math.round((prot.length / GARANTIES.length) * 100);
+    const gvars = gvarsOfMetier();
+    const prot = gvars.filter((id) => state.choices[id]);
+    const expo = gvars.filter((id) => !state.choices[id]);
+    const score = Math.round((prot.length / gvars.length) * 100);
+    const rc = score >= 80 ? "var(--ok)" : score >= 40 ? "var(--warn)" : "var(--ko)";
 
-    side.appendChild(el("div", "panel-title", "Étape 3 — Le verdict"));
-    const cls = score >= 80 ? "good" : score >= 40 ? "mid" : "bad";
-    const gauge = el("div", "score-wrap",
-      `<div class="score-ring ${cls}"><span>${score}%</span></div>` +
-      `<div class="score-txt">${prot.length}/${GARANTIES.length} garanties souscrites` +
-      `<br><small>Prime : ${premiumTotal()} €/mois</small></div>`);
+    side.appendChild(el("div", "panel-eyebrow", "Étape 3 sur 3"));
+    side.appendChild(el("div", "panel-title", "Le verdict"));
+
+    const gauge = el("div", "score-wrap");
+    gauge.innerHTML =
+      `<div class="score-ring" style="--p:${score};--rc:${rc}"><span>${score}%</span></div>` +
+      `<div class="score-txt"><b>${prot.length}/${gvars.length}</b> garanties souscrites<br>` +
+      `Prime : <b>${premiumTotal()} €</b>/mois</div>`;
     side.appendChild(gauge);
 
     if (expo.length === 0) {
       side.appendChild(el("div", "verdict verdict-ok",
-        "✅ Établissement entièrement protégé. En cas de pépin, vous êtes couvert : l'activité continue sereinement."));
+        "Établissement entièrement protégé. En cas de sinistre, vous êtes couvert et l'activité continue."));
     } else {
       side.appendChild(el("div", "verdict verdict-ko",
-        `⚠️ ${expo.length} risque(s) non couvert(s). Les sinistres se déclenchent dans le restaurant :`));
+        `${expo.length} risque${expo.length > 1 ? "s" : ""} non couvert${expo.length > 1 ? "s" : ""}. Voici ce qu'il se passe dans votre local :`));
     }
 
-    expo.forEach((g) => {
-      const c = el("div", "sinistre-card");
+    expo.forEach((id) => {
+      const g = GARANTIES[id]; const sp = spotByGar(id);
+      const c = el("div", "res-card exposed");
       c.style.borderLeftColor = g.couleur;
       c.innerHTML =
-        `<div class="sin-head"><span class="sin-ico">${g.icon}</span>${g.sinistre.titre}</div>` +
-        `<p>${g.sinistre.recit}</p>` +
-        `<div class="sin-fix">→ Garantie manquante : ${g.nom} (${g.prix})</div>`;
+        `<div class="res-head"><span>${g.icon}</span>${sp ? sp.titre : g.nom}<span class="chip">${g.art}</span></div>` +
+        `<p>${sp ? sp.recit : g.desc}</p>` +
+        `<div class="res-fix">Garantie manquante : ${g.nom} · ${g.prix} €/mois</div>`;
       side.appendChild(c);
     });
 
     if (prot.length) {
-      const box = el("div", "ok-box", "<div class='ok-title'>Bien couvert</div>");
-      prot.forEach((g) => box.appendChild(el("div", "ok-row", `${g.icon} ${g.nom} — sinistre évité`)));
+      const box = el("div", "ok-list");
+      prot.forEach((id) => {
+        const g = GARANTIES[id];
+        box.appendChild(el("div", "ok-row", `<span class="ic">✓</span> ${g.nom} <span style="margin-left:auto;font-size:11px;color:var(--ink3)">${g.art}</span>`));
+      });
       side.appendChild(box);
     }
 
@@ -326,37 +358,47 @@
     const back = el("button", "btn btn-primary", "← Ajuster mes garanties");
     back.onclick = () => goto("protect");
     foot.appendChild(back);
-    const restart = el("button", "btn btn-link", "↺ Recommencer");
-    restart.onclick = () => { GARANTIES.forEach((g) => (state.choices[g.id] = false)); goto("intro"); };
+    const restart = el("button", "btn btn-link", "↺ Changer de métier");
+    restart.onclick = () => goto("intro");
     foot.appendChild(restart);
     side.appendChild(foot);
+    side.appendChild(macifNote());
   }
 
   /* ====================================================================
-     INTRO / MÉTIER
+     INTRO
      ==================================================================== */
   function buildIntro() {
     introEl.innerHTML = "";
     const box = el("div", "intro-box");
-    box.appendChild(el("h1", "intro-title", "Visualisez les risques d'assurance de votre local"));
+    box.appendChild(el("div", "intro-eyebrow", "Assurance multirisque professionnelle"));
+    box.appendChild(el("h1", "intro-title", "Visualisez les risques de votre local, pièce par pièce."));
     box.appendChild(el("p", "intro-sub",
-      "Choisissez votre métier pour explorer votre établissement en vue isométrique " +
-      "et découvrir les garanties adaptées."));
+      "Choisissez votre activité, explorez votre établissement en vue isométrique, " +
+      "puis découvrez ce que vous risquez sans les bonnes garanties."));
     const cards = el("div", "metier-cards");
     [
       { id: "restaurant", nom: "Restaurant", ico: "🍽️", ok: true },
+      { id: "boucherie", nom: "Boucherie", ico: "🥩", ok: true },
+      { id: "bureau", nom: "Bureau / Conseil", ico: "🏢", ok: false },
       { id: "commerce", nom: "Commerce", ico: "🏪", ok: false },
-      { id: "bureau", nom: "Bureau", ico: "🏢", ok: false },
-      { id: "atelier", nom: "Atelier", ico: "🔧", ok: false },
     ].forEach((m) => {
       const c = el("button", "metier-card" + (m.ok ? "" : " soon"),
         `<div class="metier-ico">${m.ico}</div><div class="metier-nom">${m.nom}</div>` +
         (m.ok ? `<div class="metier-go">Explorer →</div>` : `<div class="metier-soon">Bientôt</div>`));
-      if (m.ok) c.onclick = () => { state.metier = m.id; goto("explore"); };
+      if (m.ok) c.onclick = () => startMetier(m.id);
       cards.appendChild(c);
     });
     box.appendChild(cards);
     introEl.appendChild(box);
+  }
+
+  function startMetier(id) {
+    state.metierId = id;
+    state.choices = {};
+    Object.keys(GARANTIES).forEach((g) => (state.choices[g] = false));
+    heroImg.src = metier().hero;
+    goto("explore");
   }
 
   /* ====================================================================
@@ -364,11 +406,13 @@
      ==================================================================== */
   function goto(step) {
     state.step = step;
-    hideTooltip();
+    hidePop();
     introEl.style.display = step === "intro" ? "flex" : "none";
     side.style.display = step === "intro" ? "none" : "block";
+    $("#stage").classList.toggle("result", step === "result");
     renderStepper();
-    renderOverlay();
+    renderMarkers();
+    renderGallery();
     renderPanel();
   }
 
@@ -376,15 +420,12 @@
      INIT
      ==================================================================== */
   function init() {
-    overlay = $("#overlay");
-    side = $("#side");
-    stepperEl = $("#stepper");
-    introEl = $("#intro");
-    tooltip = $("#tooltip");
+    heroImg = $("#hero"); markersEl = $("#markers"); galleryEl = $("#gallery");
+    badgeEl = $("#stageBadge"); side = $("#side"); stepperEl = $("#stepper");
+    introEl = $("#intro"); pop = $("#pop");
     buildIntro();
     goto("intro");
   }
-
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
