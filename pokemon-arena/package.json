@@ -8,6 +8,7 @@
     "serve": "python3 -m http.server 8080",
     "test": "node tests/stress.mjs 600 && node tests/season.mjs 4",
     "build:single": "node tools/build-single.mjs",
+    "build:artifact": "node tools/build-single.mjs --artifact",
     "gen:assets": "node tools/gen-assets.mjs",
     "gen:icons": "node tools/gen-icons.mjs"
   },

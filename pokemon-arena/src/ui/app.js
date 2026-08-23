@@ -241,7 +241,10 @@ app.mode = 'menu';
 app.hasSave = hasSave();
 render();
 
-if ('serviceWorker' in navigator) {
+// The single-file build has no sibling sw.js to register, and the whole app is
+// already inlined there, so offline support is only wired up for the served build.
+const SINGLE_FILE = typeof __SINGLE_FILE__ !== 'undefined' && __SINGLE_FILE__;
+if (!SINGLE_FILE && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => { /* offline support is optional */ });
   });

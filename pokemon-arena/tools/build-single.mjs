@@ -16,13 +16,31 @@ import esbuild from 'esbuild';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const OUT = path.join(ROOT, 'dist');
 
+// `--artifact` emits fragment HTML (no document tags) for hosts that supply
+// their own <!doctype>/<head>/<body> skeleton, and drops the service-worker
+// registration, which has nothing to register against in a single file.
+const ARTIFACT = process.argv.includes('--artifact');
+
 const bundle = await esbuild.build({
   entryPoints: [path.join(ROOT, 'src/ui/app.js')],
   bundle: true, write: false, format: 'iife', target: 'es2021',
   minify: true, legalComments: 'none',
+  define: { __SINGLE_FILE__: 'true' },
 });
 const js = bundle.outputFiles[0].text;
 const css = fs.readFileSync(path.join(ROOT, 'src/ui/style.css'), 'utf8');
+
+if (ARTIFACT) {
+  const fragment = `<title>Kanto Arena Manager</title>
+<style>${css}</style>
+<div id="app" class="app"><div class="boot">Chargement…</div></div>
+<script>${js}</script>`;
+  fs.mkdirSync(OUT, { recursive: true });
+  const f = path.join(OUT, 'artifact.html');
+  fs.writeFileSync(f, fragment);
+  console.log(`${path.relative(ROOT, f)} — ${(fragment.length / 1024 / 1024).toFixed(2)} MB (fragment)`);
+  process.exit(0);
+}
 
 const html = `<!DOCTYPE html>
 <html lang="fr">
