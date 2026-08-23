@@ -1,0 +1,15 @@
+{
+  "name": "kanto-arena-manager",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Jeu de gestion d'arène Pokémon inspiré de Football Manager, moteur de combat Génération 1.",
+  "scripts": {
+    "serve": "python3 -m http.server 8080",
+    "test": "node tests/stress.mjs 600 && node tests/season.mjs 4",
+    "build:single": "node tools/build-single.mjs",
+    "gen:assets": "node tools/gen-assets.mjs",
+    "gen:icons": "node tools/gen-icons.mjs"
+  },
+  "devDependencies": { "esbuild": "^0.28.0" }
+}
