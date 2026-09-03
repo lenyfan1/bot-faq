@@ -3,27 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RiskView — Visualiseur de risques d'assurance professionnelle</title>
+  <title>RiskView — Carte de chaleur des risques professionnels</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
+      <button id="back" class="backbtn" aria-label="Étape précédente">‹</button>
       <span class="brand-name">Risk<span>View</span></span>
-      <span class="brand-tag">Multirisque des activités professionnelles</span>
+      <span class="brand-tag">Carte de chaleur des risques</span>
     </div>
-    <div id="stepper" class="stepper"></div>
+    <nav id="stepper" class="stepper" aria-label="Progression"></nav>
   </header>
 
   <main class="layout">
     <section class="stage-col">
       <div id="stage" class="stage">
-        <img id="hero" class="hero" alt="Local professionnel en vue isométrique" draggable="false" />
+        <img id="hero" class="hero" alt="Plan isométrique du local professionnel" draggable="false" />
+        <div id="heat" class="heat"></div>
         <div id="markers" class="markers"></div>
+        <div id="orbit" class="orbit"></div>
         <div id="gallery" class="gallery"></div>
         <div id="stageBadge" class="stage-badge"></div>
         <div id="intro" class="intro"></div>
-        <div class="stage-hint">Survolez les repères pour découvrir chaque risque.</div>
+        <div id="hint" class="stage-hint"></div>
       </div>
     </section>
 

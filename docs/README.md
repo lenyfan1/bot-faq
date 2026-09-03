@@ -5,22 +5,41 @@ un décor **isométrique réaliste**, avec un design épuré (inspiration Apple)
 Les risques et garanties sont **ancrés sur le contrat Multigarantie Activité
 Professionnelle (MAP) de la Macif** — Conditions générales, version 06/2023.
 
-## Parcours en 3 étapes
+## Le rituel de vente en 5 temps
 
-1. **Découverte** — la scène du local s'affiche avec des repères d'annotation
-   (façon keynote). Au **survol**, un popover explique le risque, l'élément
-   concerné et la garantie Macif associée (avec le n° d'article).
-2. **Protection** — chaque garantie s'active via un interrupteur. Les éléments
-   couverts passent au vert sur la scène, les autres au rouge. La prime
+L'outil est conçu comme un support d'entretien pour un conseiller : on passe
+d'un audit abstrait à un visuel concret.
+
+1. **Découverte** — le plan du local s'affiche avec des repères d'annotation.
+   Au **survol**, un popover explique le risque, l'élément concerné et la
+   garantie Macif associée (avec le n° d'article).
+2. **Audit — carte de chaleur** — pour chaque zone (vente, stockage, atelier,
+   bureau), le panneau affiche le **script conseiller** : le constat (A), la
+   question d'impact (B), puis les trois boutons de verdict (C). **C'est le
+   client qui choisit la couleur**, le conseiller colorie. Si le client
+   sous-évalue une zone critique, un encart **recadrage par la preuve
+   sociale** (D) s'affiche. La zone se colore en vert / orange / rouge sur le
+   plan.
+3. **Litiges — protection juridique** — le local devient le cœur d'un système :
+   sept **satellites** gravitent autour (salariés, fisc, voisinage, clients,
+   fournisseurs, bailleur, mairie). Déclencher un litige trace une **ligne
+   violette animée** qui pompe la trésorerie (jauge en direct). Le **bouclier
+   juridique** coupe les lignes et ramène l'exposition à zéro.
+4. **Protections** — chaque garantie s'active via un interrupteur. Les éléments
+   couverts passent au vert sur le plan, les autres au rouge. La prime
    mensuelle estimée s'actualise en direct.
-3. **Résultat** — score de couverture, et pour chaque garantie manquante une
-   **vignette réaliste du sinistre** (rendu 3D) accompagnée du récit et de
-   l'article de référence.
+5. **Bilan** — score de couverture, **impact financier chiffré** (zones rouges
+   non couvertes + litiges en cours), et pour chaque garantie manquante une
+   **vignette réaliste du sinistre** avec son récit et son article.
+
+Navigation libre : bouton retour, stepper cliquable, touche Échap.
 
 ## Métiers
 
-- **Restaurant** et **Boucherie** sont jouables (scène + sinistres dédiés).
-- Bureau / Conseil et Commerce sont prévus (assets à compléter).
+- **Restaurant**, **Boucherie** et **Bureau / Conseil** sont jouables.
+- Restaurant et Boucherie disposent de vignettes de sinistre photoréalistes.
+  Bureau / Conseil utilise des vignettes de repli (assets à fournir).
+- Commerce est prévu.
 
 ## Garanties (contrat MAP Macif)
 
@@ -33,6 +52,8 @@ Professionnelle (MAP) de la Macif** — Conditions générales, version 06/2023.
 | Vol et actes de vandalisme | Art. 9 |
 | Marchandises sous température régulée | Option |
 | Responsabilité civile exploitation | Art. 12 |
+| Protection juridique — Défense | Art. 16 |
+| Protection juridique — Recours | Art. 17 |
 | Pertes d'exploitation | Art. 18 |
 
 > Démonstration pédagogique. Les montants affichés sont indicatifs et ne

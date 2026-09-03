@@ -1,16 +1,25 @@
 /* =========================================================================
-   RiskView — app.js
-   Décor réaliste (rendu isométrique) + repères d'annotation façon keynote.
-   Risques ancrés sur le contrat Multigarantie Activité Professionnelle (MAP)
-   de la Macif — Conditions générales, version 06/2023.
+   RiskView — Outil d'aide à la vente en assurance professionnelle.
+
+   Rituel de vente en 5 temps :
+     1. Métier      — choix de l'activité
+     2. Découverte  — repérage des risques sur le plan isométrique
+     3. Audit       — carte de chaleur : le client verbalise, le conseiller colorie
+     4. Litiges     — protection juridique : le local et ses satellites
+     5. Protections — activation des garanties
+     6. Bilan       — sinistres non couverts + impact financier
+
+   Garanties ancrées sur le contrat Multigarantie Activité Professionnelle
+   (MAP) de la Macif — Conditions générales, version 06/2023.
    ========================================================================= */
 (function () {
   "use strict";
 
-  /* ---------------------------------------------------------------------
-     GARANTIES — intitulés et articles issus des CG de la MAP Macif.
-     desc : reformulation pédagogique de la garantie.
-     --------------------------------------------------------------------- */
+  const MACIF_CG_URL = "https://www.macif.fr/files/live/sites/maciffr/files/conditions_generales_professionnel_entreprise/CG-ACTP-MAP-06-23.pdf";
+
+  /* =====================================================================
+     GARANTIES
+     ===================================================================== */
   const GARANTIES = {
     incendie: { art: "Art. 1", nom: "Incendie, explosion, foudre, fumées", court: "Incendie",
       icon: "🔥", couleur: "#e8552b", prix: 35,
@@ -29,27 +38,57 @@
       desc: "Vol et détériorations par vandalisme des biens et marchandises à la suite d'une effraction." },
     froid: { art: "Option", nom: "Marchandises sous température régulée", court: "Chaîne du froid",
       icon: "❄️", couleur: "#4e7ce0", prix: 15,
-      desc: "Pertes de denrées en chambre froide ou enceinte réfrigérée à la suite d'une panne ou d'une rupture de la chaîne du froid." },
+      desc: "Pertes de denrées en enceinte réfrigérée à la suite d'une panne ou d'une rupture de la chaîne du froid." },
     rc_expl: { art: "Art. 12", nom: "Responsabilité civile exploitation", court: "RC exploitation",
       icon: "🤝", couleur: "#e0567f", prix: 20,
       desc: "Dommages corporels, matériels et immatériels causés aux tiers du fait de l'exploitation (ex. un client blessé dans le local)." },
+    juridique: { art: "Art. 16-17", nom: "Protection juridique — Défense & Recours", court: "Protection juridique",
+      icon: "⚖️", couleur: "#af52de", prix: 16,
+      desc: "Accompagnement par des juristes pour résoudre le litige à l'amiable, et prise en charge des frais et honoraires d'avocat et d'expertise en cas de procédure." },
     pertes: { art: "Art. 18", nom: "Pertes d'exploitation", court: "Pertes d'exploitation",
       icon: "📉", couleur: "#c0568b", prix: 25,
       desc: "Compense la baisse de chiffre d'affaires et les frais fixes (loyer, salaires) pendant l'interruption d'activité après un sinistre garanti." },
   };
 
-  /* ---------------------------------------------------------------------
-     MÉTIERS — scène + points de risque positionnés (en % de la scène).
-     x:null => pas de repère sur la scène (garantie globale).
-     --------------------------------------------------------------------- */
+  /* =====================================================================
+     LITIGES — les « satellites » qui gravitent autour du local
+     ===================================================================== */
+  const LITIGES = [
+    { id: "salaries", nom: "Salariés", icon: "👥", cout: 6000,
+      ex: "Contestation d'un licenciement aux prud'hommes",
+      recit: "Un salarié conteste son licenciement. La procédure prud'homale dure 18 mois : avocat, audiences, et votre temps de gestion." },
+    { id: "fisc", nom: "Fisc & URSSAF", icon: "🏛️", cout: 7000,
+      ex: "Contrôle fiscal ou redressement URSSAF",
+      recit: "Un contrôle URSSAF aboutit à un redressement contesté. Il faut un conseil pour monter le dossier et défendre votre position." },
+    { id: "voisinage", nom: "Voisinage", icon: "🏘️", cout: 4000,
+      ex: "Trouble anormal de voisinage (bruit, odeurs)",
+      recit: "Un voisin vous assigne pour nuisances sonores et olfactives. Expertise judiciaire et avocat deviennent nécessaires." },
+    { id: "clients", nom: "Clients", icon: "🧾", cout: 2500,
+      ex: "Recouvrement de créances impayées",
+      recit: "Plusieurs clients professionnels ne règlent pas leurs factures. Le recouvrement judiciaire engage des frais avant tout encaissement." },
+    { id: "fourn", nom: "Fournisseurs", icon: "🚚", cout: 3500,
+      ex: "Livraison non conforme, matériel défectueux",
+      recit: "Un fournisseur livre un équipement défectueux et refuse la reprise. Il faut une expertise pour établir le défaut." },
+    { id: "bailleur", nom: "Bailleur", icon: "🔑", cout: 5000,
+      ex: "Litige sur le bail, les charges ou les travaux",
+      recit: "Votre bailleur refuse des travaux de mise en conformité et augmente les charges. Le contentieux locatif s'engage." },
+    { id: "mairie", nom: "Mairie", icon: "📋", cout: 3000,
+      ex: "Refus d'autorisation, terrasse, enseigne",
+      recit: "La mairie refuse le renouvellement de votre autorisation de terrasse. Un recours administratif doit être formé." },
+  ];
+  const LITIGE_MAX = LITIGES.reduce((t, L) => t + L.cout, 0);
+
+  /* =====================================================================
+     MÉTIERS — plan, repères de risque, zones d'audit
+     ===================================================================== */
   const METIERS = {
     restaurant: {
-      nom: "Restaurant", hero: "assets/hero-resto.png",
+      nom: "Restaurant", ico: "🍽️", hero: "assets/hero-resto.png", dispo: true,
       spots: [
         { gar: "incendie", label: "Piano de cuisson", x: 60, y: 31, img: "assets/resto/sinistre-incendie.png",
           risque: "Risque d'incendie", elem: "Flammes nues, gaz et graisses : première cause d'incendie en restauration.",
           titre: "Départ de feu au piano de cuisson",
-          recit: "Une flambée de graisse embrase la plaque et la hotte ; le chef tente de maîtriser le feu à l'extincteur. Sans la garantie Incendie (Art. 1), la remise en état de la cuisine et le matériel détruit restent à votre charge." },
+          recit: "Une flambée de graisse embrase la plaque et la hotte. Sans la garantie Incendie (Art. 1), la remise en état de la cuisine et le matériel détruit restent à votre charge." },
         { gar: "elec", label: "Appareils électriques", x: 67, y: 27, img: "assets/resto/sinistre-elec.png",
           risque: "Risque électrique", elem: "Four, piano, froid : forte charge électrique, surtensions et courts-circuits fréquents.",
           titre: "Surchauffe d'un appareil de cuisson",
@@ -73,10 +112,49 @@
         { gar: "pertes", label: null, x: null, img: "assets/resto/sinistre-pertes.png",
           titre: "Fermeture forcée du restaurant",
           recit: "Après un sinistre, l'établissement doit fermer plusieurs semaines. Sans la garantie Pertes d'exploitation (Art. 18), le loyer et les salaires continuent de courir à vide." },
+        { gar: "juridique", label: null, x: null, img: null,
+          titre: "Litige non accompagné",
+          recit: "Un conflit s'installe (salarié, bailleur, voisin) sans juriste pour le cadrer. Sans Protection juridique (Art. 16-17), les honoraires d'avocat et d'expertise sont entièrement à votre charge." },
+      ],
+      zones: [
+        { id: "vente", nom: "Surface de vente", scene: "Salle & terrasse", x: 40, y: 70, rx: 30, ry: 34,
+          typique: "rouge", impact: 40000,
+          constat: "Parlons de votre salle et de votre terrasse : c'est là que vos clients circulent.",
+          questions: [
+            "Un client glisse sur le sol humide à l'entrée et se fracture le col du fémur. Il vous réclame 40 000 € de dommages corporels. Est-ce l'entreprise qui paie sur ses fonds propres, ou est-ce que cela risque d'impacter votre patrimoine personnel ?",
+            "Si un incendie se déclare dans votre espace de vente, avez-vous les moyens d'assumer les charges fixes (salaires, électricité) et les travaux de réparation — ou d'indemniser le bailleur si vous êtes locataire ?",
+          ],
+          preuve: "la plupart des restaurateurs que j'accompagne classent cette zone en rouge. Ce n'est pas le mobilier qui coûte cher, c'est le dommage corporel d'un tiers et l'arrêt d'activité derrière.",
+          gars: ["rc_expl", "incendie", "pertes"] },
+        { id: "stock", nom: "Surface de stockage", scene: "Réserve & chambre froide", x: 82, y: 43, rx: 20, ry: 26,
+          typique: "rouge", impact: 25000,
+          constat: "Regardons votre réserve et votre chambre froide, avec tout ce qu'elles contiennent.",
+          questions: [
+            "Si un important dégât des eaux se déclare cette nuit et détruit tout ce stock, avez-vous la trésorerie disponible sur le compte courant pour tout racheter demain matin, afin de ne pas perdre vos clients ?",
+          ],
+          preuve: "sur une chambre froide pleine, le stock représente souvent plusieurs semaines de marge. Une nuit de panne suffit à tout perdre.",
+          gars: ["eaux", "froid", "vol"] },
+        { id: "atelier", nom: "Atelier & machines", scene: "Cuisine", x: 58, y: 30, rx: 24, ry: 28,
+          typique: "orange", impact: 3000,
+          constat: "Venons-en à votre cuisine : c'est votre outil de production.",
+          questions: [
+            "Si votre machine principale se casse suite à une erreur de manipulation — remplacement 3 000 €, trois semaines de délai — est-ce que c'est gênant pour vous ?",
+          ],
+          preuve: "trois semaines sans piano de cuisson, ce n'est pas une gêne : c'est un service en moins par jour, tous les jours.",
+          gars: ["elec", "incendie"] },
+        { id: "bureau", nom: "Bureau & administration", scene: "Comptoir & caisse", x: 50, y: 54, rx: 17, ry: 20,
+          typique: "orange", impact: 4000,
+          constat: "Enfin, votre poste de gestion : caisse, informatique, données clients.",
+          questions: [
+            "Un matin, sans faire exprès, vous renversez du café sur votre ordinateur. Il est hors service et il faut récupérer les données. Est-ce que ça impacte votre trésorerie ?",
+          ],
+          preuve: "ce n'est pas le prix de l'ordinateur qui fait mal, c'est la reconstitution des données de caisse et de comptabilité.",
+          gars: ["elec", "vol"] },
       ],
     },
+
     boucherie: {
-      nom: "Boucherie", hero: "assets/hero-bouch.png",
+      nom: "Boucherie", ico: "🥩", hero: "assets/hero-bouch.png", dispo: true,
       spots: [
         { gar: "elec", label: "Trancheuse", x: 15, y: 44, img: "assets/bouch/sinistre-elec.png",
           risque: "Risque électrique", elem: "Trancheuses et machines : courts-circuits et échauffements fréquents.",
@@ -102,108 +180,324 @@
           risque: "Responsabilité civile", elem: "Sol de vente et file d'attente : risque de chute d'un client.",
           titre: "Un client glisse dans l'espace de vente",
           recit: "Un client glisse sur le sol mouillé et se blesse. Sans la Responsabilité civile exploitation (Art. 12), l'indemnisation du tiers est à votre charge." },
+        { gar: "pertes", label: null, x: null, img: null,
+          titre: "Fermeture forcée de la boucherie",
+          recit: "Après un sinistre, la boucherie doit fermer. Sans Pertes d'exploitation (Art. 18), loyer et salaires courent à vide." },
+        { gar: "juridique", label: null, x: null, img: null,
+          titre: "Litige non accompagné",
+          recit: "Un conflit s'installe (salarié, bailleur, fournisseur) sans juriste pour le cadrer. Sans Protection juridique (Art. 16-17), honoraires d'avocat et d'expertise sont à votre charge." },
+      ],
+      zones: [
+        { id: "vente", nom: "Surface de vente", scene: "Espace de vente & vitrine", x: 32, y: 64, rx: 26, ry: 30,
+          typique: "rouge", impact: 40000, thumb: "assets/bouch/sinistre-rc.png",
+          constat: "Parlons de votre espace de vente, là où vos clients patientent devant la vitrine.",
+          questions: [
+            "Un client glisse sur le sol humide à l'entrée et se fracture le col du fémur. Il vous réclame 40 000 € de dommages corporels. Est-ce l'entreprise qui paie sur ses fonds propres, ou est-ce que cela risque d'impacter votre patrimoine personnel ?",
+            "Si un incendie se déclare dans votre espace de vente, avez-vous les moyens d'assumer les charges fixes et les travaux de réparation — ou d'indemniser le bailleur si vous êtes locataire ?",
+          ],
+          preuve: "en boucherie, le sol est humide en permanence. La chute d'un client est le sinistre corporel le plus fréquent, et le plus coûteux.",
+          gars: ["rc_expl", "glace", "incendie", "pertes"] },
+        { id: "stock", nom: "Surface de stockage", scene: "Chambre froide", x: 58, y: 26, rx: 24, ry: 26,
+          typique: "rouge", impact: 25000, thumb: "assets/bouch/sinistre-stock.png",
+          constat: "Regardons votre chambre froide et les carcasses qui y sont suspendues.",
+          questions: [
+            "Si un important dégât des eaux ou une panne se déclare cette nuit et détruit tout ce stock, avez-vous la trésorerie disponible pour tout racheter demain matin, afin de ne pas perdre vos clients ?",
+          ],
+          preuve: "une chambre froide pleine de viande, c'est le poste le plus lourd de votre bilan. Une nuit d'arrêt et tout part à l'équarrissage.",
+          gars: ["froid", "eaux", "vol"] },
+        { id: "atelier", nom: "Atelier & machines", scene: "Laboratoire de découpe", x: 16, y: 46, rx: 20, ry: 26,
+          typique: "orange", impact: 3000, thumb: "assets/bouch/sinistre-atelier.png",
+          constat: "Venons-en à votre laboratoire : trancheuse, scie à os, hachoir.",
+          questions: [
+            "Si votre machine principale se casse suite à une erreur de manipulation — remplacement 3 000 €, trois semaines de délai — est-ce que c'est gênant pour vous ?",
+          ],
+          preuve: "sans trancheuse, vous ne servez plus la charcuterie. Trois semaines, c'est un rayon entier qui disparaît.",
+          gars: ["elec", "incendie"] },
+        { id: "bureau", nom: "Bureau & administration", scene: "Bureau", x: 85, y: 48, rx: 16, ry: 22,
+          typique: "orange", impact: 4000,
+          constat: "Enfin, votre bureau : gestion, traçabilité sanitaire, comptabilité.",
+          questions: [
+            "Un matin, sans faire exprès, vous renversez du café sur votre ordinateur. Il est hors service et il faut récupérer les données. Est-ce que ça impacte votre trésorerie ?",
+          ],
+          preuve: "en boucherie, la traçabilité est une obligation légale. Perdre ces données, c'est aussi un risque en cas de contrôle.",
+          gars: ["elec", "vol"] },
+      ],
+    },
+
+    bureau: {
+      nom: "Bureau & Conseil", ico: "🏢", hero: "assets/hero-bureau.png", dispo: true,
+      spots: [
+        { gar: "elec", label: "Postes informatiques", x: 57, y: 32, img: null,
+          risque: "Risque électrique", elem: "Serveurs et postes de travail : surtension, court-circuit, perte de données.",
+          titre: "Surtension sur le parc informatique",
+          recit: "Une surtension grille plusieurs postes et le serveur. Sans la garantie Action de l'électricité (Art. 2), le remplacement du matériel n'est pas indemnisé." },
+        { gar: "eaux", label: "Archives", x: 45, y: 24, img: null,
+          risque: "Risque de dégât des eaux", elem: "Une infiltration détruit matériel et archives papier.",
+          titre: "Infiltration dans les bureaux",
+          recit: "Une fuite à l'étage inonde les bureaux : matériel et dossiers papier sont perdus. Sans la garantie Dégât des eaux (Art. 6), la remise en état est à votre charge." },
+        { gar: "vol", label: "Bureau 2", x: 84, y: 55, img: null,
+          risque: "Risque de vol", elem: "Ordinateurs portables et données clients : cible d'un cambriolage.",
+          titre: "Cambriolage des bureaux",
+          recit: "Les bureaux sont visités de nuit, les portables emportés. Sans la garantie Vol et vandalisme (Art. 9), ni le matériel ni les dégâts d'effraction ne sont remboursés." },
+        { gar: "rc_expl", label: "Réception clientèle", x: 24, y: 62, img: null,
+          risque: "Responsabilité civile", elem: "Vous recevez des clients : leur sécurité dans vos locaux vous incombe.",
+          titre: "Un client se blesse en réception",
+          recit: "Un client chute dans votre espace d'accueil. Sans la Responsabilité civile exploitation (Art. 12), l'indemnisation du tiers est à votre charge." },
+        { gar: "juridique", label: null, x: null, img: null,
+          titre: "Litige non accompagné",
+          recit: "Conflit avec un salarié, le bailleur ou l'administration, sans juriste pour le cadrer. Sans Protection juridique (Art. 16-17), honoraires d'avocat et d'expertise sont à votre charge." },
+        { gar: "pertes", label: null, x: null, img: null,
+          titre: "Interruption d'activité",
+          recit: "Locaux inutilisables après un sinistre : les missions s'arrêtent. Sans Pertes d'exploitation (Art. 18), les charges fixes continuent sans chiffre d'affaires." },
+      ],
+      zones: [
+        { id: "vente", nom: "Surface de vente", scene: "Réception clientèle", x: 24, y: 62, rx: 24, ry: 30,
+          typique: "orange", impact: 40000,
+          constat: "Parlons de votre réception : c'est là que vous accueillez vos clients.",
+          questions: [
+            "Un client glisse sur le sol humide à l'entrée et se fracture le col du fémur. Il vous réclame 40 000 € de dommages corporels. Est-ce l'entreprise qui paie sur ses fonds propres, ou est-ce que cela risque d'impacter votre patrimoine personnel ?",
+          ],
+          preuve: "beaucoup de cabinets pensent être à l'abri parce qu'ils ne vendent rien. Dès qu'un tiers entre dans vos locaux, votre responsabilité est engagée.",
+          gars: ["rc_expl", "pertes"] },
+        { id: "stock", nom: "Surface de stockage", scene: "Archives & dossiers", x: 45, y: 24, rx: 20, ry: 22,
+          typique: "orange", impact: 15000,
+          constat: "Regardons vos archives : dossiers clients, pièces comptables, contrats.",
+          questions: [
+            "Si un important dégât des eaux se déclare cette nuit et détruit toutes ces archives, avez-vous les moyens de reconstituer les dossiers de vos clients ?",
+          ],
+          preuve: "la reconstitution d'archives se chiffre rarement en euros de matériel : c'est du temps facturable perdu, et un risque de mise en cause.",
+          gars: ["eaux", "vol"] },
+        { id: "atelier", nom: "Atelier & machines", scene: "Serveur & parc informatique", x: 57, y: 32, rx: 22, ry: 26,
+          typique: "rouge", impact: 12000,
+          constat: "Votre outil de production, ici, c'est votre informatique.",
+          questions: [
+            "Si votre serveur grille ce matin, est-ce que vos collaborateurs peuvent travailler cet après-midi ? Et pendant combien de temps seriez-vous à l'arrêt ?",
+          ],
+          preuve: "un arrêt total de 48 h dans un cabinet, c'est deux jours facturables perdus pour toute l'équipe, plus le rattrapage derrière.",
+          gars: ["elec", "pertes"] },
+        { id: "bureau", nom: "Bureau & administration", scene: "Bureaux 1 & 2", x: 80, y: 52, rx: 20, ry: 26,
+          typique: "orange", impact: 4000,
+          constat: "Enfin, les postes de travail eux-mêmes.",
+          questions: [
+            "Un matin, sans faire exprès, vous renversez du café sur votre ordinateur. Il est hors service et il faut récupérer les données. Est-ce que ça impacte votre trésorerie ?",
+          ],
+          preuve: "ce n'est pas le prix de l'ordinateur qui fait mal, c'est la récupération des données et le temps d'arrêt.",
+          gars: ["elec", "vol"] },
       ],
     },
   };
 
-  const MACIF_CG_URL = "https://www.macif.fr/files/live/sites/maciffr/files/conditions_generales_professionnel_entreprise/CG-ACTP-MAP-06-23.pdf";
+  const COULEURS = { vert: "Vert", orange: "Orange", rouge: "Rouge" };
 
-  /* --------- ÉTAT --------- */
-  const state = { step: "intro", metierId: null, choices: {} };
+  /* =====================================================================
+     ÉTAT
+     ===================================================================== */
+  const state = {
+    step: "intro", metierId: null, maxIdx: 0,
+    choices: {}, heat: {}, zoneSel: null, litiges: {}, shield: false,
+  };
 
   const STEPS = [
     { id: "intro", label: "Métier" },
     { id: "explore", label: "Découverte" },
-    { id: "protect", label: "Protection" },
-    { id: "result", label: "Résultat" },
+    { id: "audit", label: "Audit" },
+    { id: "juridique", label: "Litiges" },
+    { id: "protect", label: "Protections" },
+    { id: "result", label: "Bilan" },
   ];
+  const HINTS = {
+    explore: "Survolez les repères pour découvrir chaque risque.",
+    audit: "Cliquez une zone, posez la question, laissez le client choisir la couleur.",
+    juridique: "Cliquez un satellite pour déclencher le litige.",
+    protect: "Activez les garanties : la scène passe au vert.",
+    result: "Voici ce qu'il se passe sans les garanties manquantes.",
+  };
 
-  /* --------- DOM --------- */
+  /* =====================================================================
+     OUTILS
+     ===================================================================== */
   const $ = (s) => document.querySelector(s);
   function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
-  let heroImg, markersEl, galleryEl, badgeEl, side, stepperEl, introEl, pop;
+  function eur(n) { return n.toLocaleString("fr-FR") + " €"; }
+  function stepIdx(id) { return STEPS.findIndex((s) => s.id === id); }
+
+  let heroImg, heatEl, markersEl, orbitEl, galleryEl, badgeEl, side,
+      stepperEl, introEl, pop, backBtn, hintEl, stageEl;
 
   function metier() { return METIERS[state.metierId]; }
-  // liste des garanties présentes dans le métier (ordre GARANTIES)
   function gvarsOfMetier() {
     const set = new Set(metier().spots.map((s) => s.gar));
     return Object.keys(GARANTIES).filter((id) => set.has(id));
   }
   function spotByGar(id) { return metier().spots.find((s) => s.gar === id); }
+  function litigeCost() { return LITIGES.reduce((t, L) => t + (state.litiges[L.id] ? L.cout : 0), 0); }
 
-  /* ====================================================================
-     STEPPER
-     ==================================================================== */
+  /* =====================================================================
+     STEPPER + NAVIGATION
+     ===================================================================== */
   function renderStepper() {
     stepperEl.innerHTML = "";
-    const idx = STEPS.findIndex((s) => s.id === state.step);
+    const idx = stepIdx(state.step);
     STEPS.forEach((s, i) => {
-      const cls = "step" + (i === idx ? " active" : "") + (i < idx ? " done" : "");
-      stepperEl.appendChild(el("div", cls,
-        `<span class="step-num">${i < idx ? "✓" : i + 1}</span><span class="step-lbl">${s.label}</span>`));
+      const reachable = i <= state.maxIdx && i !== idx && (i === 0 || state.metierId);
+      const cls = "step" + (i === idx ? " active" : "") + (i < idx ? " done" : "") + (reachable ? " reachable" : "");
+      const e = el("div", cls,
+        `<span class="step-num">${i < idx ? "✓" : i + 1}</span><span class="step-lbl">${s.label}</span>`);
+      if (reachable) {
+        e.setAttribute("role", "button"); e.tabIndex = 0;
+        e.onclick = () => goto(s.id);
+        e.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); goto(s.id); } };
+      } else e.setAttribute("aria-disabled", "true");
+      stepperEl.appendChild(e);
       if (i < STEPS.length - 1) stepperEl.appendChild(el("div", "step-sep"));
     });
   }
 
-  /* ====================================================================
-     MARQUEURS (étapes 1 & 2)
-     ==================================================================== */
-  function renderMarkers() {
-    markersEl.innerHTML = "";
-    if (state.step !== "explore" && state.step !== "protect") return;
-    metier().spots.forEach((sp) => {
-      if (sp.x == null) return;
-      const g = GARANTIES[sp.gar];
-      let cls = "marker", inner;
-      if (state.step === "protect") {
-        const on = state.choices[sp.gar];
-        cls += on ? " ok" : " ko";
-        inner = `<span class="d"></span>${sp.label}<span class="stat">${on ? "✓" : "✗"}</span>`;
-      } else {
-        inner = `<span class="d" style="color:${g.couleur};background:${g.couleur}"></span>${sp.label}`;
-      }
-      const m = el("div", cls, inner);
-      m.style.left = sp.x + "%"; m.style.top = sp.y + "%";
-      m.addEventListener("mouseenter", (e) => showPop(sp, e));
-      m.addEventListener("mousemove", movePop);
-      m.addEventListener("mouseleave", hidePop);
-      markersEl.appendChild(m);
+  function goBack() {
+    const i = stepIdx(state.step);
+    if (i > 0) goto(STEPS[i - 1].id);
+  }
+
+  /* =====================================================================
+     SCÈNE
+     ===================================================================== */
+  function renderStage() {
+    stageEl.classList.toggle("result", state.step === "result");
+    stageEl.classList.toggle("juridique", state.step === "juridique");
+    renderHeat();
+    renderMarkers();
+    renderOrbit();
+    renderGallery();
+    hintEl.textContent = HINTS[state.step] || "";
+    hintEl.style.display = HINTS[state.step] ? "" : "none";
+  }
+
+  function renderHeat() {
+    heatEl.innerHTML = "";
+    if (state.step !== "audit") return;
+    metier().zones.forEach((z) => {
+      const c = state.heat[z.id];
+      const blob = el("div", "blob" + (c ? " on " + c : ""));
+      blob.style.left = z.x + "%"; blob.style.top = z.y + "%";
+      blob.style.width = z.rx * 2 + "%"; blob.style.height = z.ry * 2 + "%";
+      heatEl.appendChild(blob);
     });
   }
 
-  /* ====================================================================
-     GALERIE SINISTRES (étape 3)
-     ==================================================================== */
+  function renderMarkers() {
+    markersEl.innerHTML = "";
+    if (state.step === "explore" || state.step === "protect") {
+      metier().spots.forEach((sp) => {
+        if (sp.x == null) return;
+        const g = GARANTIES[sp.gar];
+        let cls = "marker", inner;
+        if (state.step === "protect") {
+          const on = state.choices[sp.gar];
+          cls += on ? " ok" : " ko";
+          inner = `<span class="d"></span>${sp.label}<span class="stat">${on ? "✓" : "✗"}</span>`;
+        } else {
+          inner = `<span class="d" style="color:${g.couleur};background:${g.couleur}"></span>${sp.label}`;
+        }
+        const m = el("div", cls, inner);
+        m.style.left = sp.x + "%"; m.style.top = sp.y + "%";
+        m.addEventListener("mouseenter", (e) => showPop(sp, e));
+        m.addEventListener("mousemove", movePop);
+        m.addEventListener("mouseleave", hidePop);
+        markersEl.appendChild(m);
+      });
+    } else if (state.step === "audit") {
+      metier().zones.forEach((z) => {
+        const c = state.heat[z.id];
+        const zn = el("div", "zone" + (c ? " " + c : "") + (state.zoneSel === z.id ? " sel" : ""),
+          `<span class="zd"></span>${z.nom}` + (c ? `<span class="zval">${COULEURS[c]}</span>` : ""));
+        zn.style.left = z.x + "%"; zn.style.top = z.y + "%";
+        zn.onclick = () => { state.zoneSel = z.id; renderStage(); renderPanel(); };
+        markersEl.appendChild(zn);
+      });
+    }
+  }
+
+  function renderOrbit() {
+    orbitEl.innerHTML = "";
+    if (state.step !== "juridique") return;
+
+    const RX = 36, RY = 34, N = LITIGES.length;
+    const pos = LITIGES.map((_, i) => {
+      const a = (-90 + i * (360 / N)) * Math.PI / 180;
+      return { x: 50 + RX * Math.cos(a), y: 50 + RY * Math.sin(a) };
+    });
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "orbit-links");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("preserveAspectRatio", "none");
+    LITIGES.forEach((L, i) => {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      const on = state.litiges[L.id];
+      line.setAttribute("class", "olink" + (on ? (state.shield ? " cut" : " on") : ""));
+      line.setAttribute("x1", pos[i].x); line.setAttribute("y1", pos[i].y);
+      line.setAttribute("x2", 50); line.setAttribute("y2", 50);
+      svg.appendChild(line);
+    });
+    orbitEl.appendChild(svg);
+
+    orbitEl.appendChild(el("div", "shield-ring" + (state.shield ? " on" : "")));
+
+    const nbActifs = LITIGES.filter((L) => state.litiges[L.id]).length;
+    const core = el("div", "orbit-core" + (nbActifs && !state.shield ? " under" : ""));
+    core.innerHTML = `<img src="${metier().hero}" alt="" />` +
+      `<div class="core-cap">${state.shield ? "⚖️ Protégé" : "Votre entreprise"}</div>`;
+    orbitEl.appendChild(core);
+
+    LITIGES.forEach((L, i) => {
+      const on = state.litiges[L.id];
+      const s = el("div", "sat" + (on ? " on" : "") + (on && state.shield ? " shielded" : ""),
+        `<span class="sic">${L.icon}</span><span class="sn">${L.nom}</span>`);
+      s.style.left = pos[i].x + "%"; s.style.top = pos[i].y + "%";
+      s.style.animationDelay = (i * 0.4) + "s";
+      s.onclick = () => { state.litiges[L.id] = !state.litiges[L.id]; renderStage(); renderPanel(); };
+      orbitEl.appendChild(s);
+    });
+
+    const cout = litigeCost();
+    const drain = Math.min(100, (cout / LITIGE_MAX) * 100);
+    const g = el("div", "gauge-wrap");
+    g.innerHTML =
+      `<div class="gauge-lbl"><span>Trésorerie exposée</span><b>${eur(state.shield ? 0 : cout)}</b></div>` +
+      `<div class="gauge-bar"><div class="gauge-fill${state.shield ? " safe" : ""}" style="width:${state.shield ? 100 : drain}%"></div></div>`;
+    orbitEl.appendChild(g);
+  }
+
   function renderGallery() {
     galleryEl.innerHTML = "";
     badgeEl.className = "stage-badge";
     if (state.step !== "result") return;
 
     const exposed = gvarsOfMetier().filter((id) => !state.choices[id]);
-    const vignettes = exposed.map(spotByGar).filter((s) => s && s.img);
+    const items = exposed.map((id) => ({ g: GARANTIES[id], sp: spotByGar(id) })).filter((o) => o.sp);
 
-    if (vignettes.length === 0) {
+    if (items.length === 0) {
       badgeEl.className = "stage-badge show";
       badgeEl.innerHTML = `<div class="badge-pill ok"><span class="ic">✓</span>Établissement protégé</div>`;
       return;
     }
-    const n = vignettes.length;
+    const n = items.length;
     const cols = n <= 1 ? 1 : n <= 4 ? 2 : 3;
     galleryEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-    vignettes.forEach((sp, i) => {
-      const g = GARANTIES[sp.gar];
+    items.forEach((o, i) => {
       const v = el("div", "vignette");
       v.style.animationDelay = (i * 60) + "ms";
-      v.innerHTML =
-        `<img src="${sp.img}" alt="${sp.titre}" />` +
-        `<div class="cap">${sp.titre}<span class="chip">${g.art}</span></div>`;
+      const visual = o.sp.img
+        ? `<img src="${o.sp.img}" alt="${o.sp.titre}" />`
+        : `<div class="vfallback" style="--c:${o.g.couleur}"><span class="vf-ic">${o.g.icon}</span></div>`;
+      v.innerHTML = visual + `<div class="cap">${o.sp.titre}<span class="chip">${o.g.art}</span></div>`;
       galleryEl.appendChild(v);
     });
   }
 
-  /* ====================================================================
+  /* =====================================================================
      POPOVER
-     ==================================================================== */
+     ===================================================================== */
   function showPop(sp, ev) {
     const g = GARANTIES[sp.gar];
     let stat = "";
@@ -229,32 +523,54 @@
   }
   function hidePop() { pop.style.display = "none"; }
 
-  /* ====================================================================
-     PANNEAU
-     ==================================================================== */
+  /* =====================================================================
+     PANNEAUX
+     ===================================================================== */
   function premiumTotal() {
     return gvarsOfMetier().reduce((t, id) => t + (state.choices[id] ? GARANTIES[id].prix : 0), 0);
   }
   function macifNote() {
     return el("div", "macif-note",
-      `Risques et garanties d'après le contrat <b>Multigarantie Activité Professionnelle</b> ` +
-      `de la Macif (<a href="${MACIF_CG_URL}" target="_blank" rel="noopener">CG, version 06/2023</a>). ` +
-      `Démonstration pédagogique — les montants sont indicatifs.`);
+      `Garanties d'après le contrat <b>Multigarantie Activité Professionnelle</b> de la Macif ` +
+      `(<a href="${MACIF_CG_URL}" target="_blank" rel="noopener">CG, version 06/2023</a>). ` +
+      `Démonstration pédagogique — les montants sont indicatifs et ne constituent pas un devis.`);
+  }
+  function head(eyebrow, title, lead) {
+    const f = document.createDocumentFragment();
+    f.appendChild(el("div", "panel-eyebrow", eyebrow));
+    f.appendChild(el("div", "panel-title", title));
+    if (lead) f.appendChild(el("p", "panel-lead", lead));
+    return f;
+  }
+  function navFoot(nextLabel, nextStep, extra) {
+    const foot = el("div", "panel-foot");
+    if (extra) foot.appendChild(extra);
+    if (nextStep) {
+      const b = el("button", "btn btn-primary", nextLabel);
+      b.onclick = () => goto(nextStep);
+      foot.appendChild(b);
+    }
+    const i = stepIdx(state.step);
+    if (i > 0) {
+      const back = el("button", "btn btn-link", "← " + STEPS[i - 1].label);
+      back.onclick = goBack;
+      foot.appendChild(back);
+    }
+    return foot;
   }
 
   function renderPanel() {
     side.innerHTML = "";
     if (state.step === "explore") panelExplore();
+    else if (state.step === "audit") panelAudit();
+    else if (state.step === "juridique") panelJuridique();
     else if (state.step === "protect") panelProtect();
     else if (state.step === "result") panelResult();
   }
 
   function panelExplore() {
-    side.appendChild(el("div", "panel-eyebrow", "Étape 1 sur 3"));
-    side.appendChild(el("div", "panel-title", "Les risques de votre local"));
-    side.appendChild(el("p", "panel-lead",
-      "Survolez les repères sur la scène pour découvrir chaque risque et la " +
-      "garantie du contrat Macif qui le couvre."));
+    side.appendChild(head("Étape 1 sur 5", "Les risques de votre local",
+      "Survolez les repères sur le plan pour découvrir chaque risque et la garantie du contrat Macif qui le couvre."));
     const list = el("div", "legend");
     gvarsOfMetier().forEach((id) => {
       const g = GARANTIES[id];
@@ -263,23 +579,125 @@
         `<span class="legend-name">${g.court}</span><span class="legend-art">${g.art}</span>`));
     });
     side.appendChild(list);
-    const btn = el("button", "btn btn-primary", "Choisir mes protections →");
-    btn.onclick = () => goto("protect");
-    side.appendChild(btn);
+    side.appendChild(navFoot("Lancer l'audit →", "audit"));
     side.appendChild(macifNote());
   }
 
+  function panelAudit() {
+    const zones = metier().zones;
+    if (!state.zoneSel) state.zoneSel = (zones.find((z) => !state.heat[z.id]) || zones[0]).id;
+    const z = zones.find((x) => x.id === state.zoneSel);
+    const done = zones.filter((x) => state.heat[x.id]).length;
+
+    side.appendChild(head("Étape 2 sur 5", "Carte de chaleur des risques",
+      "Le client verbalise, vous coloriez. Posez la question d'impact et laissez-le conclure : c'est sa réponse qui l'engage."));
+
+    const list = el("div", "zone-list");
+    zones.forEach((x) => {
+      const c = state.heat[x.id];
+      const r = el("div", "zrow" + (c ? " " + c : "") + (x.id === state.zoneSel ? " sel" : ""),
+        `<span class="zd"></span><span class="zn">${x.nom}</span>` +
+        `<span class="zs">${c ? COULEURS[c] : "à qualifier"}</span>`);
+      r.onclick = () => { state.zoneSel = x.id; renderStage(); renderPanel(); };
+      list.appendChild(r);
+    });
+    side.appendChild(list);
+
+    const sc = el("div", "proto");
+    if (z.thumb) { const im = el("img", "zone-thumb"); im.src = z.thumb; im.alt = z.nom; sc.appendChild(im); }
+    sc.appendChild(el("div", "proto-step",
+      `<div class="proto-lbl">A · Le constat</div><div class="proto-say">${z.constat}</div>`));
+    sc.appendChild(el("div", "proto-step q",
+      `<div class="proto-lbl">B · La question d'impact</div>` +
+      z.questions.map((q) => `<div class="proto-say">${q}</div>`).join("")));
+    side.appendChild(sc);
+
+    const vwrap = el("div", "proto-step");
+    vwrap.appendChild(el("div", "proto-lbl", "C · Le verdict du client"));
+    const row = el("div", "verdict-row");
+    ["vert", "orange", "rouge"].forEach((c) => {
+      const b = el("button", "vbtn" + (state.heat[z.id] === c ? " sel" : ""),
+        `<span class="vd"></span>${COULEURS[c]}`);
+      b.dataset.v = c;
+      b.onclick = () => {
+        state.heat[z.id] = c;
+        const i = zones.findIndex((x) => x.id === z.id);
+        if (i < zones.length - 1 && c === z.typique) state.zoneSel = zones[i + 1].id;
+        renderStage(); renderPanel();
+      };
+      row.appendChild(b);
+    });
+    vwrap.appendChild(row);
+    side.appendChild(vwrap);
+
+    const chosen = state.heat[z.id];
+    if (chosen && z.typique === "rouge" && chosen !== "rouge") {
+      side.appendChild(el("div", "recadrage",
+        `<div class="rl">D · Recadrage par la preuve sociale</div>` +
+        `<p>« Je note ${COULEURS[chosen]}. Cela dit, je dois vous prévenir : ${z.preuve} »</p>`));
+    } else if (chosen === "rouge") {
+      side.appendChild(el("div", "recadrage",
+        `<div class="rl">D · Ancrage visuel</div>` +
+        `<p>« Ok, c'est rouge. » La zone est coloriée sous ses yeux. Exposition estimée : <b>${eur(z.impact)}</b>.</p>`));
+    }
+
+    const prog = el("div", "premium", `<span>Zones qualifiées</span><b>${done}/${zones.length}</b>`);
+    side.appendChild(navFoot("Voir les litiges →", "juridique", prog));
+  }
+
+  function panelJuridique() {
+    const actifs = LITIGES.filter((L) => state.litiges[L.id]);
+    const cout = litigeCost();
+
+    side.appendChild(head("Étape 3 sur 5", "Les litiges qui gravitent",
+      "Votre local est le cœur de l'entreprise. Les litiges sont des satellites : quand un conflit éclate, il pompe votre trésorerie et votre temps."));
+
+    const list = el("div", "lit-list");
+    LITIGES.forEach((L) => {
+      const on = state.litiges[L.id];
+      const c = el("div", "lit" + (on ? " on" : ""));
+      c.innerHTML =
+        `<span class="lic">${L.icon}</span>` +
+        `<div><div class="ln">${L.nom}</div><div class="lex">${L.ex}</div></div>` +
+        `<span class="lc">${eur(L.cout)}</span>`;
+      c.onclick = () => { state.litiges[L.id] = !on; renderStage(); renderPanel(); };
+      list.appendChild(c);
+    });
+    side.appendChild(list);
+
+    const banner = el("div", "pj-banner" + (state.shield ? " on" : ""));
+    banner.innerHTML =
+      `<div class="pj-total"><span>${state.shield ? "Reste à votre charge" : "Frais d'avocat et d'expertise"}</span>` +
+      `<b>${eur(state.shield ? 0 : cout)}</b></div>` +
+      `<p class="pj-note">${actifs.length
+        ? actifs[actifs.length - 1].recit
+        : "Cliquez un satellite pour déclencher un litige et voir son impact sur la trésorerie."}</p>`;
+    const sb = el("button", "btn " + (state.shield ? "btn-ghost" : "btn-purple"),
+      state.shield ? "Retirer le bouclier juridique" : "⚖️ Activer le bouclier juridique");
+    sb.onclick = () => {
+      state.shield = !state.shield;
+      state.choices.juridique = state.shield;
+      renderStage(); renderPanel();
+    };
+    banner.appendChild(sb);
+    side.appendChild(banner);
+
+    side.appendChild(el("div", "macif-note",
+      `La <b>Protection juridique</b> (Art. 16 « Votre défense » et Art. 17 « Votre recours ») accompagne ` +
+      `la résolution amiable par des juristes et prend en charge les frais et honoraires d'avocat et d'expertise.`));
+
+    side.appendChild(navFoot("Choisir mes protections →", "protect"));
+  }
+
   function panelProtect() {
-    side.appendChild(el("div", "panel-eyebrow", "Étape 2 sur 3"));
-    side.appendChild(el("div", "panel-title", "Vos protections"));
-    side.appendChild(el("p", "panel-lead",
-      "Activez ou non chaque garantie. Les éléments couverts passent au vert sur la scène, les autres au rouge."));
+    side.appendChild(head("Étape 4 sur 5", "Vos protections",
+      "Activez ou non chaque garantie. Les éléments couverts passent au vert sur le plan, les autres au rouge."));
 
     const quick = el("div", "quick-row");
     const on = el("button", "btn btn-ghost", "Tout activer");
-    on.onclick = () => { gvarsOfMetier().forEach((id) => (state.choices[id] = true)); panelProtect(); renderMarkers(); };
+    on.onclick = () => { gvarsOfMetier().forEach((id) => (state.choices[id] = true)); state.shield = !!state.choices.juridique; renderPanel(); renderStage(); };
     const off = el("button", "btn btn-ghost", "Tout désactiver");
-    off.onclick = () => { gvarsOfMetier().forEach((id) => (state.choices[id] = false)); panelProtect(); renderMarkers(); };
+    off.onclick = () => { gvarsOfMetier().forEach((id) => (state.choices[id] = false)); state.shield = false; renderPanel(); renderStage(); };
     quick.append(on, off);
     side.appendChild(quick);
 
@@ -293,20 +711,18 @@
         `<div class="gar-sub">${g.art} · <b>${g.prix} €/mois</b></div></div>` +
         `<span class="switch${sel ? " on" : ""}" role="switch" aria-checked="${sel}"></span>` +
         `<p class="gar-desc">${g.desc}</p>`;
-      card.querySelector(".switch").onclick = () => { state.choices[id] = !state.choices[id]; panelProtect(); renderMarkers(); };
+      card.querySelector(".switch").onclick = () => {
+        state.choices[id] = !state.choices[id];
+        if (id === "juridique") state.shield = state.choices[id];
+        renderPanel(); renderStage();
+      };
       list.appendChild(card);
     });
     side.appendChild(list);
 
-    const foot = el("div", "panel-foot");
-    foot.appendChild(el("div", "premium", `<span>Prime estimée</span><b>${premiumTotal()} €<span style="font-size:13px;font-weight:400;color:var(--ink3)"> /mois</span></b>`));
-    const btn = el("button", "btn btn-primary", "Voir le résultat →");
-    btn.onclick = () => goto("result");
-    foot.appendChild(btn);
-    const prev = el("button", "btn btn-link", "← Revenir à la découverte");
-    prev.onclick = () => goto("explore");
-    foot.appendChild(prev);
-    side.appendChild(foot);
+    const prem = el("div", "premium",
+      `<span>Prime estimée</span><b>${premiumTotal()} €<span style="font-size:13px;font-weight:400;color:var(--ink3)"> /mois</span></b>`);
+    side.appendChild(navFoot("Voir le bilan →", "result", prem));
   }
 
   function panelResult() {
@@ -316,8 +732,16 @@
     const score = Math.round((prot.length / gvars.length) * 100);
     const rc = score >= 80 ? "var(--ok)" : score >= 40 ? "var(--warn)" : "var(--ko)";
 
-    side.appendChild(el("div", "panel-eyebrow", "Étape 3 sur 3"));
-    side.appendChild(el("div", "panel-title", "Le verdict"));
+    let impact = 0; const detail = [];
+    metier().zones.forEach((z) => {
+      if (state.heat[z.id] !== "rouge") return;
+      const manquantes = (z.gars || []).filter((g) => gvars.includes(g) && !state.choices[g]);
+      if (manquantes.length) { impact += z.impact; detail.push(`${z.nom} ${eur(z.impact)}`); }
+    });
+    const coutLit = litigeCost();
+    if (coutLit && !state.choices.juridique) { impact += coutLit; detail.push(`Litiges en cours ${eur(coutLit)}`); }
+
+    side.appendChild(head("Étape 5 sur 5", "Le bilan"));
 
     const gauge = el("div", "score-wrap");
     gauge.innerHTML =
@@ -326,12 +750,21 @@
       `Prime : <b>${premiumTotal()} €</b>/mois</div>`;
     side.appendChild(gauge);
 
+    const imp = el("div", "impact" + (impact === 0 ? " safe" : ""));
+    imp.innerHTML =
+      `<div class="impact-lbl">Reste à votre charge en cas de sinistre</div>` +
+      `<div class="impact-val">${eur(impact)}</div>` +
+      `<div class="impact-sub">${impact === 0
+        ? "Les zones que vous avez qualifiées de critiques sont couvertes."
+        : detail.join(" · ")}</div>`;
+    side.appendChild(imp);
+
     if (expo.length === 0) {
       side.appendChild(el("div", "verdict verdict-ok",
         "Établissement entièrement protégé. En cas de sinistre, vous êtes couvert et l'activité continue."));
     } else {
       side.appendChild(el("div", "verdict verdict-ko",
-        `${expo.length} risque${expo.length > 1 ? "s" : ""} non couvert${expo.length > 1 ? "s" : ""}. Voici ce qu'il se passe dans votre local :`));
+        `${expo.length} garantie${expo.length > 1 ? "s" : ""} manquante${expo.length > 1 ? "s" : ""}. Voici ce qu'il se passe dans votre local :`));
     }
 
     expo.forEach((id) => {
@@ -349,44 +782,38 @@
       const box = el("div", "ok-list");
       prot.forEach((id) => {
         const g = GARANTIES[id];
-        box.appendChild(el("div", "ok-row", `<span class="ic">✓</span> ${g.nom} <span style="margin-left:auto;font-size:11px;color:var(--ink3)">${g.art}</span>`));
+        box.appendChild(el("div", "ok-row",
+          `<span class="ic">✓</span> ${g.nom} <span style="margin-left:auto;font-size:11px;color:var(--ink3)">${g.art}</span>`));
       });
       side.appendChild(box);
     }
 
-    const foot = el("div", "panel-foot");
-    const back = el("button", "btn btn-primary", "← Ajuster mes garanties");
-    back.onclick = () => goto("protect");
-    foot.appendChild(back);
-    const restart = el("button", "btn btn-link", "↺ Changer de métier");
-    restart.onclick = () => goto("intro");
-    foot.appendChild(restart);
+    const foot = navFoot(null, null);
+    const again = el("button", "btn btn-tinted", "↺ Changer de métier");
+    again.onclick = () => goto("intro");
+    foot.insertBefore(again, foot.firstChild);
     side.appendChild(foot);
     side.appendChild(macifNote());
   }
 
-  /* ====================================================================
+  /* =====================================================================
      INTRO
-     ==================================================================== */
+     ===================================================================== */
   function buildIntro() {
     introEl.innerHTML = "";
     const box = el("div", "intro-box");
     box.appendChild(el("div", "intro-eyebrow", "Assurance multirisque professionnelle"));
     box.appendChild(el("h1", "intro-title", "Visualisez les risques de votre local, pièce par pièce."));
     box.appendChild(el("p", "intro-sub",
-      "Choisissez votre activité, explorez votre établissement en vue isométrique, " +
+      "Choisissez votre activité, qualifiez chaque zone avec votre conseiller, " +
       "puis découvrez ce que vous risquez sans les bonnes garanties."));
     const cards = el("div", "metier-cards");
-    [
-      { id: "restaurant", nom: "Restaurant", ico: "🍽️", ok: true },
-      { id: "boucherie", nom: "Boucherie", ico: "🥩", ok: true },
-      { id: "bureau", nom: "Bureau / Conseil", ico: "🏢", ok: false },
-      { id: "commerce", nom: "Commerce", ico: "🏪", ok: false },
-    ].forEach((m) => {
-      const c = el("button", "metier-card" + (m.ok ? "" : " soon"),
+    Object.keys(METIERS).concat(["commerce"]).forEach((id) => {
+      const m = METIERS[id] || { nom: "Commerce", ico: "🏪", dispo: false };
+      const c = el("button", "metier-card" + (m.dispo ? "" : " soon"),
         `<div class="metier-ico">${m.ico}</div><div class="metier-nom">${m.nom}</div>` +
-        (m.ok ? `<div class="metier-go">Explorer →</div>` : `<div class="metier-soon">Bientôt</div>`));
-      if (m.ok) c.onclick = () => startMetier(m.id);
+        (m.dispo ? `<div class="metier-go">Explorer →</div>` : `<div class="metier-soon">Bientôt</div>`));
+      if (m.dispo) c.onclick = () => startMetier(id);
       cards.appendChild(c);
     });
     box.appendChild(cards);
@@ -395,34 +822,44 @@
 
   function startMetier(id) {
     state.metierId = id;
-    state.choices = {};
+    state.choices = {}; state.heat = {}; state.litiges = {};
+    state.zoneSel = null; state.shield = false;
     Object.keys(GARANTIES).forEach((g) => (state.choices[g] = false));
-    heroImg.src = metier().hero;
+    heroImg.src = METIERS[id].hero;
+    state.maxIdx = 1;
     goto("explore");
   }
 
-  /* ====================================================================
+  /* =====================================================================
      NAVIGATION
-     ==================================================================== */
+     ===================================================================== */
   function goto(step) {
     state.step = step;
     hidePop();
+    const i = stepIdx(step);
+    if (i > state.maxIdx) state.maxIdx = i;
     introEl.style.display = step === "intro" ? "flex" : "none";
     side.style.display = step === "intro" ? "none" : "block";
-    $("#stage").classList.toggle("result", step === "result");
+    backBtn.classList.toggle("show", i > 0);
     renderStepper();
-    renderMarkers();
-    renderGallery();
+    renderStage();
     renderPanel();
   }
 
-  /* ====================================================================
+  /* =====================================================================
      INIT
-     ==================================================================== */
+     ===================================================================== */
   function init() {
-    heroImg = $("#hero"); markersEl = $("#markers"); galleryEl = $("#gallery");
+    stageEl = $("#stage"); heroImg = $("#hero"); heatEl = $("#heat");
+    markersEl = $("#markers"); orbitEl = $("#orbit"); galleryEl = $("#gallery");
     badgeEl = $("#stageBadge"); side = $("#side"); stepperEl = $("#stepper");
-    introEl = $("#intro"); pop = $("#pop");
+    introEl = $("#intro"); pop = $("#pop"); backBtn = $("#back"); hintEl = $("#hint");
+
+    backBtn.onclick = goBack;
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && stepIdx(state.step) > 0) goBack();
+    });
+
     buildIntro();
     goto("intro");
   }
