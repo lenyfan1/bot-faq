@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RiskView — Carte de chaleur des risques professionnels</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <button id="back" class="backbtn" aria-label="Étape précédente">‹</button>
+      <span class="brand-name">Risk<span>View</span></span>
+      <span class="brand-tag">Carte de chaleur des risques</span>
+    </div>
+    <nav id="stepper" class="stepper" aria-label="Progression"></nav>
+  </header>
+
+  <main class="layout">
+    <section class="stage-col">
+      <div id="stage" class="stage">
+        <img id="hero" class="hero" alt="Plan isométrique du local professionnel" draggable="false" />
+        <div id="stageLoader" class="stage-loader"><div class="spinner"></div></div>
+        <div id="heat" class="heat"></div>
+        <div id="markers" class="markers"></div>
+        <div id="orbit" class="orbit"></div>
+        <div id="gallery" class="gallery"></div>
+        <div id="stageBadge" class="stage-badge"></div>
+        <div id="intro" class="intro"></div>
+        <div id="hint" class="stage-hint"></div>
+      </div>
+    </section>
+
+    <div id="printHead" class="print-head"></div>
+    <aside id="side" class="side"></aside>
+  </main>
+
+  <div id="pop" class="pop"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
