@@ -324,6 +324,19 @@
   let heroImg, heatEl, markersEl, orbitEl, galleryEl, badgeEl, side,
       stepperEl, introEl, pop, backBtn, hintEl, stageEl;
 
+  const preloaded = new Set();
+  function preload(src) {
+    if (!src || preloaded.has(src)) return;
+    preloaded.add(src);
+    const i = new Image(); i.src = src;
+  }
+  function preloadMetier(id) {
+    const m = METIERS[id]; if (!m) return;
+    preload(m.hero);
+    m.spots.forEach((sp) => preload(sp.img));
+    m.zones.forEach((z) => preload(z.thumb));
+  }
+
   function metier() { return METIERS[state.metierId]; }
   function gvarsOfMetier() {
     const set = new Set(metier().spots.map((s) => s.gar));
@@ -574,9 +587,13 @@
     const list = el("div", "legend");
     gvarsOfMetier().forEach((id) => {
       const g = GARANTIES[id];
-      list.appendChild(el("div", "legend-row",
+      const sp = spotByGar(id);
+      const transv = !sp || sp.x == null;
+      list.appendChild(el("div", "legend-row" + (transv ? " transv" : ""),
         `<span class="legend-dot" style="background:${g.couleur}"></span>` +
-        `<span class="legend-name">${g.court}</span><span class="legend-art">${g.art}</span>`));
+        `<span class="legend-name">${g.court}</span>` +
+        (transv ? `<span class="legend-tag" title="Garantie transversale : elle ne se rattache pas à un point précis du plan">transversal</span>` : "") +
+        `<span class="legend-art">${g.art}</span>`));
     });
     side.appendChild(list);
     side.appendChild(navFoot("Lancer l'audit →", "audit"));
@@ -733,6 +750,7 @@
     const rc = score >= 80 ? "var(--ok)" : score >= 40 ? "var(--warn)" : "var(--ko)";
 
     let impact = 0; const detail = [];
+    const qualifiees = metier().zones.filter((z) => state.heat[z.id]).length;
     metier().zones.forEach((z) => {
       if (state.heat[z.id] !== "rouge") return;
       const manquantes = (z.gars || []).filter((g) => gvars.includes(g) && !state.choices[g]);
@@ -750,14 +768,28 @@
       `Prime : <b>${premiumTotal()} €</b>/mois</div>`;
     side.appendChild(gauge);
 
-    const imp = el("div", "impact" + (impact === 0 ? " safe" : ""));
-    imp.innerHTML =
-      `<div class="impact-lbl">Reste à votre charge en cas de sinistre</div>` +
-      `<div class="impact-val">${eur(impact)}</div>` +
-      `<div class="impact-sub">${impact === 0
-        ? "Les zones que vous avez qualifiées de critiques sont couvertes."
-        : detail.join(" · ")}</div>`;
+    const imp = el("div", "impact" + (qualifiees === 0 ? " neutral" : impact === 0 ? " safe" : ""));
+    if (qualifiees === 0) {
+      imp.innerHTML =
+        `<div class="impact-lbl">Exposition financière</div>` +
+        `<div class="impact-val">Non chiffrée</div>` +
+        `<div class="impact-sub">Aucune zone n'a été qualifiée. Passez par l'étape ` +
+        `<b>Audit</b> pour faire verbaliser les zones critiques et chiffrer le reste à charge.</div>`;
+    } else {
+      imp.innerHTML =
+        `<div class="impact-lbl">Reste à votre charge en cas de sinistre</div>` +
+        `<div class="impact-val">${eur(impact)}</div>` +
+        `<div class="impact-sub">${impact === 0
+          ? `Les ${qualifiees} zone${qualifiees > 1 ? "s" : ""} que vous avez qualifiées sont couvertes.`
+          : detail.join(" · ")}</div>`;
+    }
     side.appendChild(imp);
+
+    if (qualifiees === 0) {
+      const go = el("button", "btn btn-tinted", "Faire l'audit des zones →");
+      go.onclick = () => goto("audit");
+      side.appendChild(go);
+    }
 
     if (expo.length === 0) {
       side.appendChild(el("div", "verdict verdict-ok",
@@ -787,6 +819,18 @@
       });
       side.appendChild(box);
     }
+
+    const exp = el("button", "btn btn-export", "⇩  Exporter le bilan (PDF)");
+    exp.onclick = () => {
+      const ph = document.getElementById("printHead");
+      ph.innerHTML =
+        `<h1>Bilan de couverture — ${metier().nom}</h1>` +
+        `<div class="ph-sub">Édité le ${new Date().toLocaleDateString("fr-FR")} · ` +
+        `${prot.length}/${gvars.length} garanties · Prime estimée ${premiumTotal()} €/mois · ` +
+        `Reste à charge estimé ${eur(impact)}</div>`;
+      window.print();
+    };
+    side.appendChild(exp);
 
     const foot = navFoot(null, null);
     const again = el("button", "btn btn-tinted", "↺ Changer de métier");
@@ -825,14 +869,35 @@
     state.choices = {}; state.heat = {}; state.litiges = {};
     state.zoneSel = null; state.shield = false;
     Object.keys(GARANTIES).forEach((g) => (state.choices[g] = false));
-    heroImg.src = METIERS[id].hero;
+    setHero(METIERS[id].hero);
     state.maxIdx = 1;
     goto("explore");
+  }
+
+  function setHero(src) {
+    const loader = $("#stageLoader");
+    heroImg.classList.remove("ready");
+    if (loader) loader.classList.remove("hide");
+    const done = () => {
+      heroImg.classList.add("ready");
+      if (loader) loader.classList.add("hide");
+    };
+    if (heroImg.src.endsWith(src) && heroImg.complete) { done(); return; }
+    heroImg.onload = done;
+    heroImg.onerror = done;
+    heroImg.src = src;
+    if (heroImg.complete) done();
   }
 
   /* =====================================================================
      NAVIGATION
      ===================================================================== */
+  function goForward() {
+    const i = stepIdx(state.step);
+    if (state.step === "intro") return;
+    if (i < STEPS.length - 1) goto(STEPS[i + 1].id);
+  }
+
   function goto(step) {
     state.step = step;
     hidePop();
@@ -857,8 +922,13 @@
 
     backBtn.onclick = goBack;
     document.addEventListener("keydown", (e) => {
+      if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
       if (e.key === "Escape" && stepIdx(state.step) > 0) goBack();
+      else if (e.key === "ArrowLeft" && stepIdx(state.step) > 0) goBack();
+      else if (e.key === "ArrowRight") goForward();
     });
+
+    Object.keys(METIERS).forEach(preloadMetier);
 
     buildIntro();
     goto("intro");

@@ -32,7 +32,18 @@ d'un audit abstrait à un visuel concret.
    non couvertes + litiges en cours), et pour chaque garantie manquante une
    **vignette réaliste du sinistre** avec son récit et son article.
 
-Navigation libre : bouton retour, stepper cliquable, touche Échap.
+Navigation libre : bouton retour, stepper cliquable, flèches ←/→ du clavier
+et touche Échap.
+
+## Pour une présentation
+
+- **Flèches ←/→** pour dérouler les étapes sans toucher la souris.
+- **Export PDF** depuis le bilan : génère un récapitulatif propre (garanties
+  manquantes, articles, reste à charge chiffré) à laisser au client.
+- **Fonctionne hors-ligne** : téléchargez le dépôt et ouvrez `docs/index.html`
+  directement dans le navigateur — aucun serveur ni connexion requis.
+- Les images sont préchargées au démarrage : aucun temps de chargement visible
+  pendant la démonstration.
 
 ## Métiers
 

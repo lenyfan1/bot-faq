@@ -85,7 +85,7 @@ button { font-family: inherit; }
 
 /* ---------- Layout ---------- */
 .layout {
-  display: grid; grid-template-columns: minmax(0, 1fr) 392px;
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(336px, 25vw, 400px);
   gap: 22px; padding: 24px 28px 36px; align-items: start;
   max-width: 1600px; margin: 0 auto;
 }
@@ -326,7 +326,7 @@ button { font-family: inherit; }
 .macif-note a { color: var(--accent); text-decoration: none; }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 1000px) {
+@media (max-width: 1080px) {
   .layout { grid-template-columns: 1fr; }
   .side { max-height: none; }
   .stepper .step-lbl { display: none; }
@@ -553,3 +553,59 @@ button { font-family: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- Étiquette « transversal » (garantie sans repère au plan) ---------- */
+.legend-row.transv { opacity: .92; }
+.legend-tag {
+  font-size: 10px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+  color: var(--ink3); background: var(--line2); padding: 2px 7px; border-radius: 6px;
+}
+
+/* ---------- Chargement de la scène ---------- */
+.hero { opacity: 0; transition: opacity .45s ease, filter .4s; }
+.hero.ready { opacity: 1; }
+.stage.result .hero.ready { opacity: .5; }
+.stage.juridique .hero.ready { opacity: .28; }
+.stage-loader {
+  position: absolute; inset: 0; display: grid; place-items: center; z-index: 2;
+  background: var(--surface); transition: opacity .35s; pointer-events: none;
+}
+.stage-loader.hide { opacity: 0; }
+.spinner {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2.5px solid var(--line2); border-top-color: var(--accent);
+  animation: spinner .7s linear infinite;
+}
+@keyframes spinner { to { transform: rotate(360deg); } }
+
+/* ---------- Bouton export ---------- */
+.btn-export { background: var(--surface2); color: var(--ink); border-color: var(--line); margin-top: 10px; }
+.btn-export:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- Feuille imprimée / PDF ---------- */
+.print-head { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  :root { --bg:#fff; --surface:#fff; --surface2:#fff; --ink:#000; --ink2:#333; --ink3:#666; --line:#bbb; --line2:#ddd; }
+  html, body { background: #fff !important; color: #000 !important; }
+  .topbar, .stage-col, .stage, #pop, .panel-foot, .quick-row, .btn { display: none !important; }
+  #printHead { display: block !important; }
+  .layout { display: block !important; padding: 0 !important; max-width: none !important; }
+  .side {
+    max-height: none !important; overflow: visible !important; border: none !important;
+    box-shadow: none !important; padding: 0 !important; background: #fff !important;
+  }
+  .side > * { animation: none !important; }
+  .print-head { display: block; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid #000; }
+  .print-head h1 { font-size: 20px; margin: 0 0 3px; }
+  .print-head .ph-sub { font-size: 12px; color: #444; }
+  .res-card, .impact, .verdict, .ok-row, .legend-row { break-inside: avoid; page-break-inside: avoid; }
+  .score-ring { border: 3px solid #000 !important; background: #fff !important; }
+  .score-ring::before { display: none; }
+  .impact { border: 1.5px solid #000 !important; }
+  .macif-note { font-size: 10px; border-top: 1px solid #ccc; padding-top: 8px; }
+  a[href]::after { content: ""; }
+}
+
+.impact.neutral { background: var(--surface2); border-color: var(--line); }
+.impact.neutral .impact-val { color: var(--ink2); font-size: 24px; }
